@@ -1,5 +1,5 @@
 import type { Collection, NoheadRecord } from "@nohead/sdk"
-import { Detail } from "@raycast/api"
+import { Detail, useNavigation } from "@raycast/api"
 import { useCachedPromise } from "@raycast/utils"
 import { nohead, type Project } from "../lib/nohead"
 import { expandable, namesOf, recordPreview } from "../lib/preview"
@@ -17,6 +17,7 @@ export function RecordPreview(props: {
   collections: Collection[]
   onChange: () => void
 }) {
+  const { pop } = useNavigation()
   const { project, collection, collections } = props
   const projectId = project.id
   const {
@@ -56,6 +57,10 @@ export function RecordPreview(props: {
           inPreview
           onChange={() => {
             revalidate()
+            props.onChange()
+          }}
+          onDeleted={() => {
+            pop()
             props.onChange()
           }}
         />

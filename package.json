@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "nohead",
   "title": "Nohead",
-  "description": "Search and browse your Nohead records and assets, and paste assets where you write.",
+  "description": "Search and browse your Nohead records and assets, publish records, and paste assets.",
   "icon": "icon.png",
   "author": "enstyled",
   "owner": "nohead",
@@ -28,11 +28,12 @@
       "name": "records",
       "title": "Records",
       "subtitle": "Nohead",
-      "description": "Search a project's records, or browse them by collection, then copy them or open them in Nohead.",
+      "description": "Search a project's records, or browse them by collection, then publish or copy them, or open them in Nohead.",
       "mode": "view",
       "keywords": [
         "search",
         "collections",
+        "publish",
         "cms"
       ]
     },

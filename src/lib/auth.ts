@@ -13,6 +13,7 @@ const SCOPES = [
   "schema:read",
   "assets:read",
   "search:read",
+  "records:write",
   "assets:write",
 ]
 

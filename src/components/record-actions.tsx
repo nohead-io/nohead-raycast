@@ -9,7 +9,9 @@ import {
   showToast,
   Toast,
 } from "@raycast/api"
+import { may } from "../lib/auth"
 import { showFailure } from "../lib/data"
+import { deleteWithRestore } from "../lib/delete"
 import { recordTitle } from "../lib/fields"
 import { nohead, web, type Project } from "../lib/nohead"
 import { collectionUrl, newRecordUrl } from "../lib/urls"
@@ -26,12 +28,16 @@ export function RecordActions(props: {
   /** In the list: whether its details panel shows, and how to toggle it. */
   showingDetail?: boolean
   onToggleDetail?: () => void
-  /** In Show Record, where ↵ edits. */
+  /** In Show Record, where ↵ edits and a delete closes it. */
   inPreview?: boolean
+  onDeleted?: () => void
 }) {
   const { record, project, collection } = props
   const projectId = project.id
   const title = recordTitle(collection?.fields, record)
+  const published = Boolean(record.published_at)
+  const canPublish = may("records:publish", project)
+  const canChange = may("records:write", project)
 
   /**
    * The record's data as JSON, read again for it: a list's records hold
@@ -54,11 +60,47 @@ export function RecordActions(props: {
     }
   }
 
+  async function setPublished(publish: boolean) {
+    const toast = await showToast({
+      style: Toast.Style.Animated,
+      title: publish ? "Publishing" : "Unpublishing",
+    })
+    try {
+      const client = nohead(projectId)
+      if (publish) await client.records.publish(record.id)
+      else await client.records.unpublish(record.id)
+      toast.style = Toast.Style.Success
+      toast.title = publish ? "Published" : "Unpublished"
+      toast.message = title
+      props.onChange()
+    } catch (error) {
+      await toast.hide()
+      await showFailure(
+        publish ? "Couldn’t publish" : "Couldn’t unpublish",
+        error
+      )
+    }
+  }
+
+  function remove() {
+    const records = nohead(projectId).records
+    return deleteWithRestore({
+      name: title,
+      message: "Nohead keeps it for 30 days, when it can be restored.",
+      // No revision check: a search hit's revision can trail the record's,
+      // and the person has just confirmed the delete.
+      remove: () => records.delete(record.id),
+      onDeleted: props.onDeleted ?? props.onChange,
+      restore: () => records.restore(record.id),
+      onRestored: props.onChange,
+    })
+  }
+
   // Editing happens in Nohead's editor: ↵ in Show Record, ⌘↵ in the list.
   const openInNohead = (
     <Action.OpenInBrowser
       title="Open in Nohead"
-      icon={Icon.Pencil}
+      icon={canChange ? Icon.Pencil : Icon.Globe}
       url={record.editor_url}
     />
   )
@@ -112,6 +154,25 @@ export function RecordActions(props: {
           content={record.editor_url}
           shortcut={shortcut(".", "shift")}
         />
+      </ActionPanel.Section>
+      <ActionPanel.Section>
+        {canPublish && (
+          <Action
+            title={published ? "Unpublish" : "Publish"}
+            icon={published ? Icon.EyeDisabled : Icon.Eye}
+            shortcut={shortcut("p", "opt")}
+            onAction={() => void setPublished(!published)}
+          />
+        )}
+        {canChange && (
+          <Action
+            title="Delete Record"
+            icon={Icon.Trash}
+            style={Action.Style.Destructive}
+            shortcut={Keyboard.Shortcut.Common.Remove}
+            onAction={() => void remove()}
+          />
+        )}
       </ActionPanel.Section>
       {collection && (
         <CollectionActions projectId={projectId} collection={collection} />

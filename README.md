@@ -1,18 +1,18 @@
 # Nohead for Raycast
 
-Find the records and assets in your [Nohead](https://nohead.io) projects from Raycast, and paste assets where you write, without opening a browser.
+Find the records and assets in your [Nohead](https://nohead.io) projects from Raycast, publish records and paste assets where you write, without opening a browser.
 
 ## Commands
 
 With several projects, **Records** and **Assets** start on a list of them, grouped by organization, on the one you opened last; with one, they open it.
 
-**Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ shows a record: its rich text to read, and every field beside it, lists, related records and assets as tags with their thumbnails. There ↵ opens it in Nohead's editor, as ⌘↵ does in the list. Copy a record's ID, JSON or link. ⌘N opens a new record of the collection in Nohead.
+**Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ shows a record: its rich text to read, and every field beside it, lists, related records and assets as tags with their thumbnails. There ↵ opens it in Nohead's editor, as ⌘↵ does in the list. Copy a record's ID, JSON or link, publish or unpublish it, or delete it (Nohead keeps deleted records for 30 days, and the toast offers Restore). ⌘N opens a new record of the collection in Nohead.
 
 **Assets** shows the project's images and files as a grid, filtered by kind. ↵ shows an asset larger, with its details, where ↵ copies its URL and ⌘↵ pastes it, as ⌘↵ does in the grid. Paste or copy an asset's URL, its Markdown, or a resized image URL; edit its alt text, or delete it.
 
 ## Signing in
 
-The first command you run opens Nohead in your browser, where you choose the projects Raycast may use and whether it may change assets. Without changes allowed, or where your role in an organization only lets you read, Raycast hides editing alt text and deleting assets. Raycast keeps the sign-in; **Sign out of Nohead** in the actions ends it, as does logging out in the extension's settings.
+The first command you run opens Nohead in your browser, where you choose the projects Raycast may use and whether it may change records and assets. Without changes allowed, or where your role in an organization only lets you read, Raycast hides publishing and deleting records and editing alt text. Raycast keeps the sign-in; **Sign out of Nohead** in the actions ends it, as does logging out in the extension's settings.
 
 You need a Nohead account: [sign up at nohead.io](https://nohead.io).
 
