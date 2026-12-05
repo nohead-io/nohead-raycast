@@ -16,6 +16,10 @@ For a quick change without the editor, ⌘E edits a record in a form, and ⌘N c
 
 Quicklinks make what you use most a command of its own: a collection's records ("Bookmarks"), a new record of it in Nohead ("New Record in Bookmarks"), or a project's assets ("Website Assets").
 
+## Raycast AI
+
+Mention **@nohead** in Raycast AI to ask about your projects: "what's in the FAQ about shipping?", "which posts are unpublished?". It reads collections, records and assets on its own, and links each record it mentions to Nohead's editor.
+
 ## Signing in
 
 The first command you run opens Nohead in your browser, where you choose the projects Raycast may use and whether it may change records and assets. Without changes allowed, or where your role in an organization only lets you read, Raycast hides the record forms, publishing, deleting and editing alt text, and Upload Asset says how to allow it. Raycast keeps the sign-in; **Sign out of Nohead** in the actions ends it, as does logging out in the extension's settings.

@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "nohead",
   "title": "Nohead",
-  "description": "Search and browse your Nohead records and assets, publish records, paste assets, and upload files.",
+  "description": "Search, read and publish your Nohead records, paste and upload assets, or work with them in Raycast AI.",
   "icon": "icon.png",
   "author": "enstyled",
   "owner": "nohead",
@@ -58,6 +58,203 @@
       ]
     }
   ],
+  "tools": [
+    {
+      "name": "get-projects",
+      "title": "Get Projects",
+      "description": "Lists the Nohead projects Raycast may use, and whether records can be changed and published in each."
+    },
+    {
+      "name": "get-collections",
+      "title": "Get Collections",
+      "description": "Lists a project's collections and their fields, and how to write each field's values."
+    },
+    {
+      "name": "search-records",
+      "title": "Search Records",
+      "description": "Searches a project's records, or lists a collection's latest."
+    },
+    {
+      "name": "get-record",
+      "title": "Get Record",
+      "description": "Reads a record whole, with rich text as Markdown and its revision."
+    },
+    {
+      "name": "search-assets",
+      "title": "Search Assets",
+      "description": "Searches a project's images and files, for asset fields and rich text."
+    }
+  ],
+  "ai": {
+    "instructions": "Nohead projects hold collections of records; a record's data is keyed by its collection's field keys. Get project IDs with get-projects, and a collection's fields with get-collections. Link records by their editor_url.",
+    "evals": [
+      {
+        "input": "@nohead what collections does my Website project have?",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "get-collections": [
+            {
+              "id": "col_01k8posts",
+              "name": "Posts",
+              "description": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "name": "Title",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "body",
+                  "name": "Body",
+                  "type": "rich_text",
+                  "multiple": false,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "col_01k8faq",
+              "name": "FAQ",
+              "description": null,
+              "fields": [
+                {
+                  "key": "question",
+                  "name": "Question",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "answer",
+                  "name": "Answer",
+                  "type": "long_text",
+                  "multiple": false,
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        "expected": [
+          {
+            "callsTool": "get-projects"
+          },
+          {
+            "callsTool": {
+              "name": "get-collections",
+              "arguments": {
+                "projectId": "prj_01k8demo"
+              }
+            }
+          },
+          {
+            "includes": "FAQ"
+          }
+        ]
+      },
+      {
+        "input": "@nohead find the post about timber",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "get-collections": [
+            {
+              "id": "col_01k8posts",
+              "name": "Posts",
+              "description": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "name": "Title",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "body",
+                  "name": "Body",
+                  "type": "rich_text",
+                  "multiple": false,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "col_01k8faq",
+              "name": "FAQ",
+              "description": null,
+              "fields": [
+                {
+                  "key": "question",
+                  "name": "Question",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "answer",
+                  "name": "Answer",
+                  "type": "long_text",
+                  "multiple": false,
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "search-records": {
+            "records": [
+              {
+                "id": "rec_01k8timber",
+                "title": "Building with timber",
+                "collection": "Posts",
+                "collection_id": "col_01k8posts",
+                "published": false,
+                "updated_at": "2026-12-01T10:00:00Z",
+                "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8posts/records/rec_01k8timber",
+                "data": {
+                  "title": "Building with timber",
+                  "body": "Why we build with cross-laminated timber…"
+                }
+              }
+            ],
+            "more": false
+          }
+        },
+        "expected": [
+          {
+            "callsTool": {
+              "name": "search-records",
+              "arguments": {
+                "query": {
+                  "includes": "timber"
+                }
+              }
+            }
+          },
+          {
+            "includes": "Building with timber"
+          }
+        ]
+      }
+    ]
+  },
   "dependencies": {
     "@nohead/sdk": "^0.29.0",
     "@raycast/api": "^2.15.1",
