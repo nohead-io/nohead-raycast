@@ -2,6 +2,7 @@ import { Action, ActionPanel, Icon, List } from "@raycast/api"
 import { useCachedPromise, useCachedState } from "@raycast/utils"
 import type { ReactNode } from "react"
 import { rememberRoles } from "../lib/auth"
+import { messageOf } from "../lib/data"
 import {
   listOrganizations,
   listProjects,
@@ -10,7 +11,7 @@ import {
 } from "../lib/nohead"
 import { byOrganization } from "../lib/projects"
 import { projectUrl } from "../lib/urls"
-import { Failure } from "./problem"
+import { Failure, Problem } from "./problem"
 import { SignOutAction } from "./sign-out-action"
 
 /** How a project shows wherever one is listed or picked. */
@@ -39,7 +40,25 @@ export function useProjects() {
   }
 }
 
-/** The project last opened, in any command. */
+/**
+ * In place of a command that works in one project: why there's none, the
+ * projects failing to load or none chosen when signing in.
+ */
+export function NoProject(props: { error?: Error }) {
+  return (
+    <Problem
+      icon={props.error ? Icon.Warning : Icon.Folder}
+      title={props.error ? "Couldn’t load projects" : "No projects"}
+      description={
+        props.error
+          ? messageOf(props.error)
+          : "Sign out and sign in again to choose the projects Raycast may use."
+      }
+    />
+  )
+}
+
+/** The project last opened, or picked to upload to, in any command. */
 export function useLastProject() {
   return useCachedState<string | undefined>("last-project", undefined)
 }

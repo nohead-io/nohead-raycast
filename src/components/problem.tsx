@@ -26,6 +26,15 @@ function Notice(props: Notice) {
   )
 }
 
+/** In place of a screen: what's wrong, and what fixes it. */
+export function Problem(props: Notice) {
+  return (
+    <List>
+      <Notice {...props} />
+    </List>
+  )
+}
+
 /** A list's or grid's empty view when loading it fails: why, in the API's words. */
 export function Failure(props: { title: string; error: unknown }) {
   return (

@@ -4,7 +4,7 @@
 // other app's. The token requests are this extension's own, so they can
 // name the API as their `resource` (RFC 8707), which Nohead requires.
 import { Cache, OAuth } from "@raycast/api"
-import { permits, roleAllows, type Change } from "./permissions"
+import { allows, permits, roleAllows, type Change } from "./permissions"
 import { API, CLIENT } from "./api"
 import { providerId } from "./urls"
 
@@ -76,6 +76,11 @@ function roleIn(project: { organization_id: string }): string[] | undefined {
     string[]
   >
   return roles[project.organization_id]
+}
+
+/** Whether the sign-in allowed a scope, whatever the person's role. */
+export function signInAllows(scope: string): boolean {
+  return allows(cache.get(scopesKey()), scope)
 }
 
 /** Keeps what the person's role allows in each organization, for `may`. */

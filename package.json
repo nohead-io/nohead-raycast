@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "nohead",
   "title": "Nohead",
-  "description": "Search and browse your Nohead records and assets, publish records, and paste assets.",
+  "description": "Search and browse your Nohead records and assets, publish records, paste assets, and upload files.",
   "icon": "icon.png",
   "author": "enstyled",
   "owner": "nohead",
@@ -49,6 +49,18 @@
         "files",
         "media",
         "paste"
+      ]
+    },
+    {
+      "name": "upload-asset",
+      "title": "Upload Asset",
+      "subtitle": "Nohead",
+      "description": "Upload the files selected in Finder on a Mac, or a copied file, to a project's assets.",
+      "mode": "view",
+      "keywords": [
+        "images",
+        "files",
+        "media"
       ]
     }
   ],

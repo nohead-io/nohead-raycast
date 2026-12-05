@@ -16,6 +16,7 @@ import { useCachedPromise, useCachedState, useForm } from "@raycast/utils"
 import { useRef, useState } from "react"
 import { Failure } from "./problem"
 import { SignOutAction } from "./sign-out-action"
+import { UploadForm } from "./upload-form"
 import {
   assetMarkdown,
   assetUrl,
@@ -121,6 +122,11 @@ export function Assets(props: {
         <Grid.EmptyView
           icon={Icon.Image}
           title={query ? "No matching assets" : "No assets yet"}
+          actions={
+            <ActionPanel>
+              <UploadAction project={project} onUploaded={revalidate} />
+            </ActionPanel>
+          }
         />
       )}
       {assets.map((asset) => (
@@ -323,6 +329,10 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
             }
           />
         )}
+        <UploadAction
+          project={project}
+          onUploaded={() => props.onChange(asset)}
+        />
         {may("assets:write", project) && (
           <Action
             title="Delete Asset"
@@ -343,6 +353,17 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
         <SignOutAction />
       </ActionPanel.Section>
     </ActionPanel>
+  )
+}
+
+function UploadAction(props: { project: Project; onUploaded: () => void }) {
+  return (
+    <Action.Push
+      title="Upload Asset"
+      icon={Icon.Upload}
+      shortcut={shortcut("u")}
+      target={<UploadForm {...props} />}
+    />
   )
 }
 

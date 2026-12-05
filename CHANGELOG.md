@@ -7,3 +7,4 @@
 - Read a record: its rich text and every field, with lists, related records and assets as tags with their thumbnails.
 - Copy a record's ID, JSON or link; publish, unpublish or delete it, with Restore after a delete; edit it, or create one, in Nohead's editor, or in a form in Raycast.
 - Assets: search a project's images and files as a grid, then paste or copy their URLs, Markdown or resized image URLs, edit alt text, or delete them.
+- Upload Asset: upload the files selected in Finder on a Mac, a copied file, or files you pick.
