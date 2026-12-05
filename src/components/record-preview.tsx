@@ -1,7 +1,8 @@
 import type { Collection, NoheadRecord } from "@nohead/sdk"
 import { Detail, useNavigation } from "@raycast/api"
 import { useCachedPromise } from "@raycast/utils"
-import { nohead, type Project } from "../lib/nohead"
+import { nohead, scheduleOf, type Project } from "../lib/nohead"
+import { scheduleSummary } from "../lib/schedule"
 import { expandable, namesOf, recordPreview } from "../lib/preview"
 import { RecordActions } from "./record-actions"
 import { RecordMetadata } from "./record-metadata"
@@ -34,6 +35,12 @@ export function RecordPreview(props: {
     ],
     { initialData: props.record, keepPreviousData: true }
   )
+  const { data: schedule, revalidate: reloadSchedule } = useCachedPromise(
+    scheduleOf,
+    [projectId, props.record.id],
+    { onError: () => {} }
+  )
+  const scheduled = scheduleSummary(schedule)
   const { markdown, labels } = recordPreview(
     collection?.fields ?? [],
     record,
@@ -47,7 +54,9 @@ export function RecordPreview(props: {
         collection ? `${project.name} / ${collection.name}` : project.name
       }
       markdown={markdown}
-      metadata={<RecordMetadata record={record} labels={labels} />}
+      metadata={
+        <RecordMetadata record={record} labels={labels} scheduled={scheduled} />
+      }
       actions={
         <RecordActions
           project={project}
@@ -57,6 +66,7 @@ export function RecordPreview(props: {
           inPreview
           onChange={() => {
             revalidate()
+            reloadSchedule()
             props.onChange()
           }}
           onDeleted={() => {

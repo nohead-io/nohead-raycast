@@ -1,9 +1,10 @@
-import type { Collection, NoheadRecord } from "@nohead/sdk"
+import type { Collection, NoheadRecord, ScheduledChange } from "@nohead/sdk"
 import { ActionPanel, Color, Icon, List } from "@raycast/api"
 import { useCachedPromise, useCachedState } from "@raycast/utils"
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { coverField, liveFields, recordTitle } from "../lib/fields"
 import { nohead, type Project } from "../lib/nohead"
+import { scheduleSummary, schedulesOf, type Schedule } from "../lib/schedule"
 import { expandable, fieldLabel, namesOf, picturesOf } from "../lib/preview"
 import { assetIcon } from "./assets"
 import { CollectionActions, RecordActions } from "./record-actions"
@@ -61,6 +62,28 @@ export function useRecords(
   )
 }
 
+/**
+ * When a collection's records publish or unpublish on their own, by
+ * record: its scheduled changes, every page.
+ */
+function useSchedules(projectId: string, collectionId: string) {
+  const { data: changes = [], revalidate } = useCachedPromise(
+    async (projectId: string, collectionId: string) => {
+      const all: ScheduledChange[] = []
+      const pages = nohead(projectId).records.scheduledChanges(collectionId, {
+        limit: 100,
+      })
+      for await (const change of pages) all.push(change)
+      return all
+    },
+    [projectId, collectionId],
+    // The records show without their schedules if these fail.
+    { onError: () => {} }
+  )
+  const schedules = useMemo(() => schedulesOf(changes), [changes])
+  return { schedules, revalidate }
+}
+
 /** Whether the lists show each record's fields beside it. */
 export function useShowingDetail() {
   return useCachedState("records-detail", false)
@@ -95,6 +118,10 @@ export function CollectionRecords(props: {
         : [coverField(collection.fields)?.key ?? []].flat(),
     },
   })
+  const { schedules, revalidate: reloadSchedules } = useSchedules(
+    projectId,
+    collection.id
+  )
 
   return (
     <List
@@ -134,7 +161,11 @@ export function CollectionRecords(props: {
             record={record}
             collection={collection}
             collections={collections}
-            onChange={revalidate}
+            schedule={schedules.get(record.id)}
+            onChange={() => {
+              revalidate()
+              reloadSchedules()
+            }}
             showingDetail={showingDetail}
             onToggleDetail={() => setShowingDetail(!showingDetail)}
           />
@@ -150,12 +181,15 @@ export function RecordItem(props: {
   record: NoheadRecord
   collection?: Collection
   collections: Collection[]
+  /** When it publishes or unpublishes on its own, where the list knows. */
+  schedule?: Schedule
   onChange: () => void
   showingDetail: boolean
   onToggleDetail: () => void
   showCollection?: boolean
 }) {
   const { record, collection, showingDetail } = props
+  const scheduled = scheduleSummary(props.schedule)
   const cover = coverField(collection?.fields)
   const picture = cover && picturesOf(record, cover)[0]?.asset
   return (
@@ -167,6 +201,10 @@ export function RecordItem(props: {
         showingDetail
           ? undefined
           : [
+              // Before the status, so the badges and dates line up.
+              ...(scheduled
+                ? [{ icon: Icon.Calendar, tooltip: scheduled }]
+                : []),
               record.published_at
                 ? { tag: { value: "Published", color: Color.Green } }
                 : { tag: { value: "Unpublished", color: Color.SecondaryText } },
@@ -178,6 +216,7 @@ export function RecordItem(props: {
           record={record}
           collection={collection}
           collections={props.collections}
+          scheduled={scheduled}
           showCollection={props.showCollection}
         />
       }
@@ -200,6 +239,7 @@ function RecordDetail(props: {
   record: NoheadRecord
   collection?: Collection
   collections: Collection[]
+  scheduled: string | null
   /** In a project's search, whose title names no collection. */
   showCollection?: boolean
 }) {
@@ -215,6 +255,7 @@ function RecordDetail(props: {
         <RecordMetadata
           record={record}
           labels={labels}
+          scheduled={props.scheduled}
           collection={
             props.showCollection
               ? (props.collection?.name ?? record.collection_id)

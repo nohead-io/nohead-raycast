@@ -9,11 +9,12 @@ const Metadata = Detail.Metadata
 
 /**
  * A record's fields beside it, in the list's details and in Show Record,
- * then whether it's live, when it last changed, and what names it.
+ * then whether it's live, when it changes on its own, and what names it.
  */
 export function RecordMetadata(props: {
   record: NoheadRecord
   labels: FieldLabel[]
+  scheduled: string | null
   /** Its collection's name, in a search whose titles name none. */
   collection?: string
 }) {
@@ -57,6 +58,13 @@ export function RecordMetadata(props: {
           color={published ? Color.Green : Color.SecondaryText}
         />
       </Metadata.TagList>
+      {props.scheduled && (
+        <Metadata.Label
+          title="Schedule"
+          text={props.scheduled}
+          icon={Icon.Calendar}
+        />
+      )}
       <Metadata.Label title="Updated" text={dateTime(record.updated_at)} />
       <Metadata.Label title="ID" text={record.id} />
     </Metadata>

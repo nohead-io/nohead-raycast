@@ -19,6 +19,7 @@ import { collectionUrl, newRecordUrl } from "../lib/urls"
 import type { QuicklinkContext } from "./quicklink"
 import { RecordForm } from "./record-form"
 import { RecordPreview } from "./record-preview"
+import { ScheduleForm } from "./schedule-form"
 import { SignOutAction } from "./sign-out-action"
 import { shortcut } from "../lib/shortcuts"
 
@@ -184,6 +185,21 @@ export function RecordActions(props: {
             icon={published ? Icon.EyeDisabled : Icon.Eye}
             shortcut={shortcut("p", "opt")}
             onAction={() => void setPublished(!published)}
+          />
+        )}
+        {canPublish && (
+          <Action.Push
+            title="Schedule"
+            icon={Icon.Calendar}
+            shortcut={shortcut("s", "opt")}
+            target={
+              <ScheduleForm
+                projectId={projectId}
+                record={record}
+                title={title}
+                onChange={props.onChange}
+              />
+            }
           />
         )}
         {canChange && (

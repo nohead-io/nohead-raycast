@@ -1,4 +1,10 @@
-import { Nohead, type Organization, type Project } from "@nohead/sdk"
+import {
+  Nohead,
+  NotFoundError,
+  type Organization,
+  type Project,
+  type RecordSchedule,
+} from "@nohead/sdk"
 import { accessToken } from "./auth"
 import { API, CLIENT } from "./api"
 import { webOrigin } from "./urls"
@@ -39,4 +45,17 @@ async function all<T>(items: AsyncIterable<T>): Promise<T[]> {
 
 export function web(): string {
   return webOrigin(API)
+}
+
+/** A record's schedule, or null when it has none, which Nohead says with a 404. */
+export function scheduleOf(
+  projectId: string,
+  recordId: string
+): Promise<RecordSchedule | null> {
+  return nohead(projectId)
+    .records.getSchedule(recordId)
+    .catch((error: unknown) => {
+      if (error instanceof NotFoundError) return null
+      throw error
+    })
 }
