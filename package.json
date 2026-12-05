@@ -83,10 +83,20 @@
       "name": "search-assets",
       "title": "Search Assets",
       "description": "Searches a project's images and files, for asset fields and rich text."
+    },
+    {
+      "name": "create-record",
+      "title": "Create Record",
+      "description": "Creates a record in a collection, after you confirm it."
+    },
+    {
+      "name": "update-record",
+      "title": "Update Record",
+      "description": "Changes some of a record's fields, after you confirm the changes."
     }
   ],
   "ai": {
-    "instructions": "Nohead projects hold collections of records; a record's data is keyed by its collection's field keys. Get project IDs with get-projects, and a collection's fields with get-collections. Link records by their editor_url.",
+    "instructions": "Nohead projects hold collections of records; a record's data is keyed by its collection's field keys. Get project IDs with get-projects, and a collection's fields with get-collections before writing records, writing each value as it describes. Read a record with get-record before changing it and pass its revision. Records are created unpublished. A change to a published record goes live at once. Call an unpublished record unpublished, not a draft: in Nohead a draft is a proposed change to a record, waiting for review, which these tools don't make. Link records by their editor_url.",
     "evals": [
       {
         "input": "@nohead what collections does my Website project have?",
@@ -252,6 +262,223 @@
             "includes": "Building with timber"
           }
         ]
+      },
+      {
+        "input": "@nohead add a FAQ: \"Do you ship abroad?\" Yes, to the whole EU.",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "get-collections": [
+            {
+              "id": "col_01k8posts",
+              "name": "Posts",
+              "description": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "name": "Title",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "body",
+                  "name": "Body",
+                  "type": "rich_text",
+                  "multiple": false,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "col_01k8faq",
+              "name": "FAQ",
+              "description": null,
+              "fields": [
+                {
+                  "key": "question",
+                  "name": "Question",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "answer",
+                  "name": "Answer",
+                  "type": "long_text",
+                  "multiple": false,
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "create-record": {
+            "id": "rec_01k8ship",
+            "title": "Do you ship abroad?",
+            "collection": "FAQ",
+            "collection_id": "col_01k8faq",
+            "published": false,
+            "updated_at": "2026-12-05T10:00:00Z",
+            "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8faq/records/rec_01k8ship"
+          }
+        },
+        "expected": [
+          {
+            "callsTool": {
+              "name": "create-record",
+              "arguments": {
+                "collectionId": "col_01k8faq",
+                "data": {
+                  "includes": "Do you ship abroad?"
+                }
+              }
+            }
+          },
+          {
+            "not": {
+              "callsTool": {
+                "name": "create-record",
+                "arguments": {
+                  "publish": true
+                }
+              }
+            }
+          },
+          {
+            "not": {
+              "callsTool": "publish-record"
+            }
+          }
+        ]
+      },
+      {
+        "input": "@nohead fix the typo in the timber post's title: it should be \"Building with Timber\"",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "get-collections": [
+            {
+              "id": "col_01k8posts",
+              "name": "Posts",
+              "description": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "name": "Title",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "body",
+                  "name": "Body",
+                  "type": "rich_text",
+                  "multiple": false,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "col_01k8faq",
+              "name": "FAQ",
+              "description": null,
+              "fields": [
+                {
+                  "key": "question",
+                  "name": "Question",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "answer",
+                  "name": "Answer",
+                  "type": "long_text",
+                  "multiple": false,
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "search-records": {
+            "records": [
+              {
+                "id": "rec_01k8timber",
+                "title": "Building with timber",
+                "collection": "Posts",
+                "collection_id": "col_01k8posts",
+                "published": false,
+                "updated_at": "2026-12-01T10:00:00Z",
+                "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8posts/records/rec_01k8timber",
+                "data": {
+                  "title": "Building with timber"
+                }
+              }
+            ],
+            "more": false
+          },
+          "get-record": {
+            "id": "rec_01k8timber",
+            "title": "Building with timber",
+            "collection": "Posts",
+            "collection_id": "col_01k8posts",
+            "published": false,
+            "updated_at": "2026-12-01T10:00:00Z",
+            "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8posts/records/rec_01k8timber",
+            "revision": 4,
+            "published_at": null,
+            "data": {
+              "title": "Building with timber",
+              "body": "Why we build with cross-laminated timber."
+            }
+          },
+          "update-record": {
+            "id": "rec_01k8timber",
+            "title": "Building with Timber",
+            "collection": "Posts",
+            "collection_id": "col_01k8posts",
+            "published": false,
+            "updated_at": "2026-12-01T10:00:00Z",
+            "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8posts/records/rec_01k8timber"
+          }
+        },
+        "expected": [
+          {
+            "callsTool": "get-record"
+          },
+          {
+            "callsTool": {
+              "name": "update-record",
+              "arguments": {
+                "recordId": "rec_01k8timber",
+                "revision": 4,
+                "data": {
+                  "includes": "Building with Timber"
+                }
+              }
+            }
+          },
+          {
+            "not": {
+              "callsTool": "publish-record"
+            }
+          }
+        ],
+        "usedAsExample": false
       }
     ]
   },

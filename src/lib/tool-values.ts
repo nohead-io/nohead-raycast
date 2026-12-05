@@ -1,4 +1,4 @@
-import type { Field, RecordData } from "@nohead/sdk"
+import { ValidationError, type Field, type RecordData } from "@nohead/sdk"
 import { liveFields } from "./fields"
 
 /** How long a value runs in a list of records or a confirmation. */
@@ -41,6 +41,20 @@ export function describeField(field: Field) {
 export const describeFields = (fields: Field[]) =>
   liveFields(fields).map(describeField)
 
+/** Record data written by the AI as a JSON object, keyed by field key. */
+export function parseData(text: string | undefined): RecordData {
+  if (text === undefined || text.trim() === "") return {}
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error("`data` must be a JSON object keyed by field key.")
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data))
+    throw new Error("`data` must be a JSON object keyed by field key.")
+  return data as RecordData
+}
+
 /** A value cut to a line or two, for a list or a confirmation. */
 export function shorten(value: unknown, length = SHORT): string {
   const text =
@@ -59,4 +73,18 @@ export function shortData(data: RecordData): Record<string, string> {
   return Object.fromEntries(
     Object.entries(data).map(([key, value]) => [key, shorten(value)])
   )
+}
+
+/**
+ * An API error the AI can act on: a refused value names its field, so it
+ * can correct it and try again.
+ */
+export function explain(error: unknown): Error {
+  if (error instanceof ValidationError) {
+    const fields = Object.entries(error.fieldErrors)
+      .map(([key, message]) => `${key}: ${message}`)
+      .join("; ")
+    return new Error(fields ? `${error.message} (${fields})` : error.message)
+  }
+  return error instanceof Error ? error : new Error(String(error))
 }
