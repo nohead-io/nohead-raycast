@@ -3,13 +3,16 @@ import {
   Action,
   ActionPanel,
   Detail,
+  Form,
   Grid,
   Icon,
   Image,
   Keyboard,
+  showToast,
+  Toast,
   useNavigation,
 } from "@raycast/api"
-import { useCachedPromise, useCachedState } from "@raycast/utils"
+import { useCachedPromise, useCachedState, useForm } from "@raycast/utils"
 import { useRef, useState } from "react"
 import { Failure } from "./problem"
 import { SignOutAction } from "./sign-out-action"
@@ -22,7 +25,10 @@ import {
   resizedUrl,
   thumbnailUrl,
 } from "../lib/assets"
+import { may } from "../lib/auth"
 import { dateTime } from "../lib/format"
+import { showFailure } from "../lib/data"
+import { deleteWithRestore } from "../lib/delete"
 import { nohead, web, type Project } from "../lib/nohead"
 import { assetsUrl } from "../lib/urls"
 import { shortcut } from "../lib/shortcuts"
@@ -221,6 +227,19 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
   const url = assetUrl(asset)
   const markdown = assetMarkdown(asset)
 
+  function remove() {
+    const assets = nohead(project.id).assets
+    return deleteWithRestore({
+      name: asset.filename,
+      message:
+        "Records that use it keep pointing at it, but it stops being served. Nohead keeps it for 30 days, when it can be restored.",
+      remove: () => assets.delete(asset.id),
+      onDeleted: () => props.onChange(),
+      restore: () => assets.restore(asset.id),
+      onRestored: (restored) => props.onChange(restored),
+    })
+  }
+
   return (
     <ActionPanel title={asset.filename}>
       <ActionPanel.Section>
@@ -290,6 +309,29 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
           content={asset.id}
           shortcut={shortcut(".")}
         />
+        {may("assets:write", project) && (
+          <Action.Push
+            title="Edit Alt Text"
+            icon={Icon.Pencil}
+            shortcut={Keyboard.Shortcut.Common.Edit}
+            target={
+              <AltTextForm
+                asset={asset}
+                projectId={project.id}
+                onSaved={(saved) => props.onChange(saved)}
+              />
+            }
+          />
+        )}
+        {may("assets:write", project) && (
+          <Action
+            title="Delete Asset"
+            icon={Icon.Trash}
+            style={Action.Style.Destructive}
+            shortcut={Keyboard.Shortcut.Common.Remove}
+            onAction={() => void remove()}
+          />
+        )}
       </ActionPanel.Section>
       <ActionPanel.Section>
         <Action
@@ -301,5 +343,50 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
         <SignOutAction />
       </ActionPanel.Section>
     </ActionPanel>
+  )
+}
+
+function AltTextForm(props: {
+  asset: Asset
+  projectId: string
+  onSaved: (asset: Asset) => void
+}) {
+  const { pop } = useNavigation()
+  const { handleSubmit, itemProps } = useForm<{ alt: string }>({
+    initialValues: { alt: props.asset.alt ?? "" },
+    async onSubmit({ alt }) {
+      try {
+        const saved = await nohead(props.projectId).assets.update(
+          props.asset.id,
+          { alt: alt.trim() || null }
+        )
+        await showToast({ style: Toast.Style.Success, title: "Saved alt text" })
+        props.onSaved(saved)
+        pop()
+      } catch (error) {
+        await showFailure("Couldn’t save the alt text", error)
+      }
+    },
+  })
+  return (
+    <Form
+      navigationTitle={props.asset.filename}
+      actions={
+        <ActionPanel>
+          <Action.SubmitForm
+            title="Save Alt Text"
+            icon={Icon.Check}
+            onSubmit={handleSubmit}
+          />
+        </ActionPanel>
+      }
+    >
+      <Form.TextArea
+        {...itemProps.alt}
+        title="Alt Text"
+        placeholder="What the image shows"
+        info="Used wherever the asset appears, unless a record gives its own."
+      />
+    </Form>
   )
 }

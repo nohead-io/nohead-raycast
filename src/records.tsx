@@ -11,7 +11,7 @@ import {
 import { ProjectsOr } from "./components/projects"
 import { Failure } from "./components/problem"
 import { SignOutAction } from "./components/sign-out-action"
-import { authorize } from "./lib/auth"
+import { authorize, mayInNohead } from "./lib/auth"
 import { useCollections } from "./lib/data"
 import { web, type Project } from "./lib/nohead"
 import { collectionUrl, projectUrl } from "./lib/urls"
@@ -50,6 +50,7 @@ function ProjectRecords(props: {
     : collections
   const shownRecords = searching ? records : []
   const failure = collectionsError ?? (searching ? error : undefined)
+  const canMake = mayInNohead("schema:write", project)
 
   return (
     <List
@@ -74,13 +75,17 @@ function ProjectRecords(props: {
           description={
             searching
               ? "Search covers the collections with searchable fields."
-              : "Make one in Nohead, and its records show here."
+              : canMake
+                ? "Make one in Nohead, and its records show here."
+                : "Collections made in Nohead show here."
           }
           actions={
             <ActionPanel>
               <Action.OpenInBrowser
-                title="Create Collection in Nohead"
-                icon={Icon.NewFolder}
+                title={
+                  canMake ? "Create Collection in Nohead" : "Open in Nohead"
+                }
+                icon={canMake ? Icon.NewFolder : Icon.Globe}
                 url={projectUrl(web(), projectId)}
               />
             </ActionPanel>
@@ -139,11 +144,13 @@ function CollectionItem(props: {
               title="Open in Nohead"
               url={collectionUrl(web(), projectId, collection.id)}
             />
-            <Action.OpenInBrowser
-              title="Create Collection in Nohead"
-              icon={Icon.NewFolder}
-              url={projectUrl(web(), projectId)}
-            />
+            {mayInNohead("schema:write", project) && (
+              <Action.OpenInBrowser
+                title="Create Collection in Nohead"
+                icon={Icon.NewFolder}
+                url={projectUrl(web(), projectId)}
+              />
+            )}
           </ActionPanel.Section>
           <CollectionActions
             projectId={projectId}

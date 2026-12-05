@@ -1,6 +1,7 @@
 import { Action, ActionPanel, Icon, List } from "@raycast/api"
 import { useCachedPromise, useCachedState } from "@raycast/utils"
 import type { ReactNode } from "react"
+import { rememberRoles } from "../lib/auth"
 import {
   listOrganizations,
   listProjects,
@@ -16,17 +17,19 @@ import { SignOutAction } from "./sign-out-action"
 export const PROJECT_ICON = Icon.Desktop
 
 /**
- * The projects the person chose when signing in, and their organizations,
- * to name the projects' sections.
+ * The projects the person chose when signing in, and their organizations:
+ * to name the projects' sections, and know what the person's role allows.
  */
 export function useProjects() {
   const { data, isLoading, error } = useCachedPromise(async () => {
     const [projects, organizations] = await Promise.all([
       listProjects(),
-      // Without them, sections go unnamed.
-      listOrganizations().catch(() => []),
+      // Without them, sections go unnamed, and the roles last remembered
+      // still decide.
+      listOrganizations().catch(() => undefined),
     ])
-    return { projects, organizations }
+    if (organizations) rememberRoles(organizations)
+    return { projects, organizations: organizations ?? [] }
   })
   return {
     projects: data?.projects ?? [],

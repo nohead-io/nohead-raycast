@@ -4,10 +4,17 @@
 // other app's. The token requests are this extension's own, so they can
 // name the API as their `resource` (RFC 8707), which Nohead requires.
 import { Cache, OAuth } from "@raycast/api"
+import { permits, roleAllows, type Change } from "./permissions"
 import { API, CLIENT } from "./api"
 import { providerId } from "./urls"
 
-const SCOPES = ["records:read", "schema:read", "assets:read", "search:read"]
+const SCOPES = [
+  "records:read",
+  "schema:read",
+  "assets:read",
+  "search:read",
+  "assets:write",
+]
 
 // Refreshed when it expires within this long.
 const MARGIN_MS = 60_000
@@ -32,8 +39,55 @@ function client() {
   }))
 }
 
-// What's loaded with the sign-in, which signing out forgets.
+// The scopes the person granted, and what their role allows in each
+// organization, kept apart from the tokens so screens can read them at once
+// (Raycast's cache answers synchronously).
 const cache = new Cache()
+const scopesKey = () => `scopes:${providerId(API)}`
+const rolesKey = () => `roles:${providerId(API)}`
+
+/**
+ * Whether a change in a project will succeed: the consent page lets the
+ * person allow reading only, and their role may allow no more.
+ */
+export function may(
+  change: Change,
+  project: { organization_id: string }
+): boolean {
+  return permits(change, cache.get(scopesKey()), roleIn(project))
+}
+
+/**
+ * Whether the person's role lets them do something in Nohead's own editor,
+ * where Raycast's sign-in doesn't limit them.
+ */
+export function mayInNohead(
+  permission: string,
+  project: { organization_id: string }
+): boolean {
+  return roleAllows(roleIn(project), permission)
+}
+
+/** The permissions of the person's role in a project's organization. */
+function roleIn(project: { organization_id: string }): string[] | undefined {
+  const roles = JSON.parse(cache.get(rolesKey()) ?? "{}") as Record<
+    string,
+    string[]
+  >
+  return roles[project.organization_id]
+}
+
+/** Keeps what the person's role allows in each organization, for `may`. */
+export function rememberRoles(
+  organizations: { id: string; permissions: string[] }[]
+) {
+  cache.set(
+    rolesKey(),
+    JSON.stringify(
+      Object.fromEntries(organizations.map((o) => [o.id, o.permissions]))
+    )
+  )
+}
 
 interface TokenResponse {
   access_token: string
@@ -68,6 +122,7 @@ async function tokenRequest(
     throw refused ? new SignInError(message) : new Error(message)
   }
   await client().setTokens(body)
+  if (body.scope) cache.set(scopesKey(), body.scope)
   return body
 }
 

@@ -8,11 +8,11 @@ With several projects, **Records** and **Assets** start on a list of them, group
 
 **Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ opens a record in Nohead's editor. Copy a record's ID, JSON or link. ⌘N opens a new record of the collection in Nohead.
 
-**Assets** shows the project's images and files as a grid, filtered by kind. ↵ shows an asset larger, with its details, where ↵ copies its URL and ⌘↵ pastes it, as ⌘↵ does in the grid. Paste or copy an asset's URL, its Markdown, or a resized image URL.
+**Assets** shows the project's images and files as a grid, filtered by kind. ↵ shows an asset larger, with its details, where ↵ copies its URL and ⌘↵ pastes it, as ⌘↵ does in the grid. Paste or copy an asset's URL, its Markdown, or a resized image URL; edit its alt text, or delete it.
 
 ## Signing in
 
-The first command you run opens Nohead in your browser, where you choose the projects Raycast may use. Raycast keeps the sign-in; **Sign out of Nohead** in the actions ends it, as does logging out in the extension's settings.
+The first command you run opens Nohead in your browser, where you choose the projects Raycast may use and whether it may change assets. Without changes allowed, or where your role in an organization only lets you read, Raycast hides editing alt text and deleting assets. Raycast keeps the sign-in; **Sign out of Nohead** in the actions ends it, as does logging out in the extension's settings.
 
 You need a Nohead account: [sign up at nohead.io](https://nohead.io).
 
