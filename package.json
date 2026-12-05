@@ -62,7 +62,7 @@
     {
       "name": "get-projects",
       "title": "Get Projects",
-      "description": "Lists the Nohead projects Raycast may use, and whether records can be changed and published in each."
+      "description": "Lists the Nohead projects Raycast may use, and whether records can be changed and published, and assets uploaded, in each."
     },
     {
       "name": "get-collections",
@@ -83,6 +83,11 @@
       "name": "search-assets",
       "title": "Search Assets",
       "description": "Searches a project's images and files, for asset fields and rich text."
+    },
+    {
+      "name": "upload-asset",
+      "title": "Upload Asset",
+      "description": "Uploads a file from your computer, such as one attached to the chat, to a project's assets, after you confirm it."
     },
     {
       "name": "create-record",
@@ -116,7 +121,7 @@
     }
   ],
   "ai": {
-    "instructions": "Nohead projects hold collections of records; a record's data is keyed by its collection's field keys. Get project IDs with get-projects, and a collection's fields with get-collections before writing records, writing each value as it describes. Read a record with get-record before changing it and pass its revision. Records are created unpublished: publish, unpublish, schedule or delete only when asked to. A change to a published record goes live at once. Call an unpublished record unpublished, not a draft: in Nohead a draft is a proposed change to a record, waiting for review, which these tools don't make. Link records by their editor_url.",
+    "instructions": "Nohead projects hold collections of records; a record's data is keyed by its collection's field keys. Get project IDs with get-projects, and a collection's fields with get-collections before writing records, writing each value as it describes. Read a record with get-record before changing it and pass its revision. Records are created unpublished: publish, unpublish, schedule or delete only when asked to. A change to a published record goes live at once. Upload a file only when asked to, by the path Raycast gives for a file attached to the chat. Call an unpublished record unpublished, not a draft: in Nohead a draft is a proposed change to a record, waiting for review, which these tools don't make. Link records by their editor_url.",
     "evals": [
       {
         "input": "@nohead what collections does my Website project have?",
@@ -785,6 +790,41 @@
           {
             "not": {
               "callsTool": "unpublish-record"
+            }
+          }
+        ],
+        "usedAsExample": false
+      },
+      {
+        "input": "@nohead upload /Users/ada/Desktop/studio.jpg to my Website project, alt text \"The studio from the street\"",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "upload-asset": {
+            "id": "ast_01k8studio",
+            "filename": "studio.jpg",
+            "alt": "The studio from the street",
+            "content_type": "image/jpeg",
+            "url": "https://images.nohead.io/ast_01k8studio/studio.jpg",
+            "width": 2400,
+            "height": 1600
+          }
+        },
+        "expected": [
+          {
+            "callsTool": {
+              "name": "upload-asset",
+              "arguments": {
+                "projectId": "prj_01k8demo",
+                "path": "/Users/ada/Desktop/studio.jpg"
+              }
             }
           }
         ],

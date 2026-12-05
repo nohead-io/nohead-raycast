@@ -1,4 +1,8 @@
 import { ValidationError, type Field, type RecordData } from "@nohead/sdk"
+import { realpathSync, statSync } from "node:fs"
+import { homedir } from "node:os"
+import { basename, isAbsolute, join, sep } from "node:path"
+import { fileURLToPath } from "node:url"
 import { liveFields } from "./fields"
 import type { Schedule } from "./schedule"
 
@@ -136,4 +140,60 @@ export function nextSchedule(
     unpublish_at:
       unpublish === undefined ? (current?.unpublish_at ?? null) : unpublish,
   }
+}
+
+/** Where apps keep their settings and sign-ins: a Mac's, and Windows'. */
+const APP_FOLDERS = ["Library", "AppData"]
+
+/**
+ * Where uploads never come from: hidden files and folders, and the folders
+ * apps keep theirs in, in any case, as the disk ignores it.
+ */
+function offLimits(path: string): boolean {
+  const lower = path.toLowerCase()
+  return (
+    path.split(sep).some((part) => part.startsWith(".")) ||
+    APP_FOLDERS.some((folder) =>
+      lower.startsWith(join(homedir(), folder).toLowerCase() + sep)
+    )
+  )
+}
+
+/**
+ * A file on this computer the AI named to upload, as Raycast gives it the
+ * path of one attached to the chat: an absolute path, one in the home folder
+ * (~/…), or a file URL. Hidden files, like keys and settings, and those in
+ * ~/Library or ~/AppData, where apps keep theirs, aren't, through a link
+ * either: no one uploads those to a site, and a page the AI read might ask
+ * it to.
+ */
+export function localFile(text: string): {
+  path: string
+  name: string
+  size: number
+} {
+  const trimmed = text.trim()
+  const path = trimmed.startsWith("file:")
+    ? fileURLToPath(trimmed)
+    : trimmed.startsWith("~/")
+      ? join(homedir(), trimmed.slice(2))
+      : trimmed
+  if (!isAbsolute(path))
+    throw new Error("`path` must be a file's absolute path on this computer.")
+  const refused = new Error(
+    "Hidden files, and files in hidden folders, ~/Library or ~/AppData, aren't uploaded."
+  )
+  if (offLimits(path)) throw refused
+  let real: string
+  let size: number
+  try {
+    real = realpathSync(path)
+    const stats = statSync(real)
+    if (!stats.isFile()) throw new Error("not a file")
+    size = stats.size
+  } catch {
+    throw new Error(`There's no file at ${path}.`)
+  }
+  if (offLimits(real)) throw refused
+  return { path, name: basename(path), size }
 }
