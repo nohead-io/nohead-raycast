@@ -9,12 +9,14 @@ import {
   showToast,
   Toast,
 } from "@raycast/api"
+import { createDeeplink } from "@raycast/utils"
 import { may } from "../lib/auth"
 import { showFailure } from "../lib/data"
 import { deleteWithRestore } from "../lib/delete"
 import { recordTitle } from "../lib/fields"
 import { nohead, web, type Project } from "../lib/nohead"
 import { collectionUrl, newRecordUrl } from "../lib/urls"
+import type { QuicklinkContext } from "./quicklink"
 import { RecordForm } from "./record-form"
 import { RecordPreview } from "./record-preview"
 import { SignOutAction } from "./sign-out-action"
@@ -215,7 +217,7 @@ export function RecordActions(props: {
   )
 }
 
-/** A collection's own actions: a new record, and opening it in Nohead. */
+/** A collection's own actions: a new record, and quicklinks to it. */
 export function CollectionActions(props: {
   project: Project
   collection: Collection
@@ -227,10 +229,12 @@ export function CollectionActions(props: {
 }) {
   const { collection, project, withOpen = true } = props
   const projectId = project.id
+  const context: QuicklinkContext = { projectId, collectionId: collection.id }
   const newRecord = newRecordUrl(web(), projectId, collection.id)
+  const canCreate = may("records:write", project)
   return (
     <ActionPanel.Section title={collection.name}>
-      {may("records:write", project) && (
+      {canCreate && (
         <>
           <Action.Push
             title="Create Record"
@@ -252,6 +256,24 @@ export function CollectionActions(props: {
             url={newRecord}
           />
         </>
+      )}
+      <Action.CreateQuicklink
+        title={`Create Quicklink to ${collection.name}`}
+        icon={Icon.Link}
+        quicklink={{
+          name: collection.name,
+          link: createDeeplink({ command: "records", context }),
+        }}
+      />
+      {canCreate && (
+        <Action.CreateQuicklink
+          title="Create Quicklink to New Record"
+          icon={Icon.Link}
+          quicklink={{
+            name: `New Record in ${collection.name}`,
+            link: newRecord,
+          }}
+        />
       )}
       {withOpen && (
         <Action.OpenInBrowser

@@ -12,8 +12,14 @@ import {
   Toast,
   useNavigation,
 } from "@raycast/api"
-import { useCachedPromise, useCachedState, useForm } from "@raycast/utils"
+import {
+  createDeeplink,
+  useCachedPromise,
+  useCachedState,
+  useForm,
+} from "@raycast/utils"
 import { useRef, useState } from "react"
+import type { QuicklinkContext } from "./quicklink"
 import { Failure } from "./problem"
 import { SignOutAction } from "./sign-out-action"
 import { UploadForm } from "./upload-form"
@@ -333,6 +339,7 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
           project={project}
           onUploaded={() => props.onChange(asset)}
         />
+        <AssetsQuicklinkAction project={project} />
         {may("assets:write", project) && (
           <Action
             title="Delete Asset"
@@ -353,6 +360,21 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
         <SignOutAction />
       </ActionPanel.Section>
     </ActionPanel>
+  )
+}
+
+/** A quicklink that opens the project's assets, such as "Website Assets". */
+function AssetsQuicklinkAction(props: { project: Project }) {
+  const context: QuicklinkContext = { projectId: props.project.id }
+  return (
+    <Action.CreateQuicklink
+      title="Create Quicklink to Assets"
+      icon={Icon.Link}
+      quicklink={{
+        name: `${props.project.name} Assets`,
+        link: createDeeplink({ command: "assets", context }),
+      }}
+    />
   )
 }
 

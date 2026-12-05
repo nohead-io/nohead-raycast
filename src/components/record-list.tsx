@@ -71,6 +71,8 @@ export function CollectionRecords(props: {
   project: Project
   collection: Collection
   collections: Collection[]
+  /** The command's first screen, from a quicklink, which Raycast titles. */
+  root?: boolean
 }) {
   const { project, collection, collections } = props
   const projectId = project.id
@@ -96,7 +98,7 @@ export function CollectionRecords(props: {
 
   return (
     <List
-      navigationTitle={project.name}
+      navigationTitle={props.root ? undefined : project.name}
       isLoading={isLoading}
       pagination={pagination}
       isShowingDetail={showingDetail && records.length > 0}

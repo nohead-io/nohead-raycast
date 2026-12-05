@@ -17,12 +17,6 @@
     "Data",
     "Productivity"
   ],
-  "keywords": [
-    "cms",
-    "headless cms",
-    "content",
-    "api"
-  ],
   "commands": [
     {
       "name": "records",

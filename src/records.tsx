@@ -1,7 +1,19 @@
 import type { Collection } from "@nohead/sdk"
-import { Action, ActionPanel, Icon, Keyboard, List } from "@raycast/api"
+import {
+  Action,
+  ActionPanel,
+  Icon,
+  Keyboard,
+  List,
+  type LaunchProps,
+} from "@raycast/api"
 import { withAccessToken } from "@raycast/utils"
 import { useState } from "react"
+import {
+  CollectionQuicklink,
+  QuicklinkProject,
+  type QuicklinkContext,
+} from "./components/quicklink"
 import { CollectionActions } from "./components/record-actions"
 import {
   CollectionRecords,
@@ -190,8 +202,19 @@ function CollectionItem(props: {
   )
 }
 
-/** The projects, each opening its collections. */
-function Command() {
+/** The projects, or the collection a quicklink opens. */
+function Command(
+  props: LaunchProps<{ launchContext?: Partial<QuicklinkContext> }>
+) {
+  const { projectId, collectionId } = props.launchContext ?? {}
+  if (projectId && collectionId)
+    return (
+      <QuicklinkProject projectId={projectId} loading={<List isLoading />}>
+        {(project) => (
+          <CollectionQuicklink project={project} collectionId={collectionId} />
+        )}
+      </QuicklinkProject>
+    )
   return (
     <ProjectsOr actionTitle="Show Collections">
       {(project, root) => <ProjectRecords project={project} root={root} />}
