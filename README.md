@@ -2,6 +2,8 @@
 
 Find the records and assets in your [Nohead](https://nohead.io) projects from Raycast, edit and publish records, paste assets where you write, and upload files, without opening a browser.
 
+![A collection's records in Raycast, with the selected one's fields beside them](metadata/nohead-1.png)
+
 ## Commands
 
 With several projects, **Records** and **Assets** start on a list of them, grouped by organization, on the one you opened last; with one, they open it.
