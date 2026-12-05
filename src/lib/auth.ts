@@ -1,0 +1,148 @@
+// Sign-in is a connection (OAuth 2.1 with PKCE): the person approves the
+// projects Raycast may reach, in Nohead's web app. Raycast identifies itself
+// by its own Client ID Metadata Document, which Nohead accepts like any
+// other app's. The token requests are this extension's own, so they can
+// name the API as their `resource` (RFC 8707), which Nohead requires.
+import { Cache, OAuth } from "@raycast/api"
+import { API, CLIENT } from "./api"
+import { providerId } from "./urls"
+
+const SCOPES = ["records:read", "schema:read", "search:read"]
+
+// Refreshed when it expires within this long.
+const MARGIN_MS = 60_000
+
+let pkce:
+  OAuth.PKCEClient<OAuth.RedirectMethod.ClientIdMetadataDocument> | undefined
+
+// The tokens are kept per API, so a local API's never go to Nohead's. One
+// client: the tokens are stored with the client ID its authorization
+// request set, which Raycast's revocation sends.
+function client() {
+  return (pkce ??= new OAuth.PKCEClient({
+    redirectMethod: OAuth.RedirectMethod.ClientIdMetadataDocument,
+    providerName: "Nohead",
+    // The mark alone, as the overlay sets it in a circle.
+    providerIcon: "sign-in.png",
+    providerId: providerId(API),
+    description: "Choose the Nohead projects Raycast may use.",
+    // Raycast revokes the connection on signOut, and when the person logs
+    // out in the extension's settings.
+    revocationEndpoint: `${API}/oauth/revoke`,
+  }))
+}
+
+// What's loaded with the sign-in, which signing out forgets.
+const cache = new Cache()
+
+interface TokenResponse {
+  access_token: string
+  refresh_token?: string
+  expires_in?: number
+  scope?: string
+}
+
+/** Nohead refused the sign-in itself, as opposed to failing to answer. */
+class SignInError extends Error {}
+
+async function tokenRequest(
+  params: Record<string, string>
+): Promise<TokenResponse> {
+  const response = await fetch(`${API}/oauth/token`, {
+    method: "POST",
+    headers: { "Nohead-Client": CLIENT },
+    body: new URLSearchParams({ ...params, resource: API }),
+    signal: AbortSignal.timeout(30_000),
+  })
+  const body = (await response.json().catch(() => null)) as
+    (TokenResponse & { error?: string; error_description?: string }) | null
+  if (!response.ok || !body?.access_token) {
+    const message =
+      body?.error_description ??
+      `Nohead refused the sign-in (${response.status})`
+    // An OAuth error (a revoked or used-up grant) ends the connection; an
+    // outage or a deploy answers otherwise, and is worth trying again.
+    const refused =
+      (response.status === 400 || response.status === 401) &&
+      typeof body?.error === "string"
+    throw refused ? new SignInError(message) : new Error(message)
+  }
+  await client().setTokens(body)
+  return body
+}
+
+/** Signs in, through the browser, when there's no connection yet. */
+export async function authorize(): Promise<string> {
+  const saved = await client().getTokens()
+  if (saved?.accessToken) {
+    try {
+      return await accessToken()
+    } catch (error) {
+      // Refused, and the tokens are gone: sign in again below.
+      if (!(error instanceof SignInError)) throw error
+    }
+  }
+  const oauth = client()
+  const request = await oauth.authorizationRequest({
+    endpoint: `${API}/oauth/authorize`,
+    scope: SCOPES.join(" "),
+    extraParameters: { resource: API },
+  })
+  const { authorizationCode } = await oauth.authorize(request)
+  const tokens = await tokenRequest({
+    grant_type: "authorization_code",
+    code: authorizationCode,
+    redirect_uri: request.redirectURI,
+    client_id: request.clientId,
+    code_verifier: request.codeVerifier,
+  })
+  return tokens.access_token
+}
+
+let refreshing: Promise<string> | undefined
+
+/**
+ * The connection's access token, refreshed when it's about to expire: once
+ * at a time, as a refresh token works only until its answer is used.
+ */
+export async function accessToken(): Promise<string> {
+  const saved = await client().getTokens()
+  if (!saved?.accessToken) throw new SignInError("Not signed in to Nohead")
+  if (!expiring(saved)) return saved.accessToken
+  const { refreshToken } = saved
+  if (!refreshToken) {
+    if (!expiring(saved, 0)) return saved.accessToken
+    // Nothing to renew it with: the next command signs in again.
+    await client().removeTokens()
+    throw new SignInError("The Nohead sign-in expired")
+  }
+  refreshing ??= tokenRequest({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+    client_id: OAuth.clientIdMetadataDocument,
+  })
+    .then((tokens) => tokens.access_token)
+    .catch(async (error: unknown) => {
+      // Revoked, or unused too long: the next command signs in again.
+      if (error instanceof SignInError) await client().removeTokens()
+      throw error
+    })
+    .finally(() => (refreshing = undefined))
+  return refreshing
+}
+
+/** Whether a token expires within `margin` milliseconds, or has. */
+function expiring(tokens: OAuth.TokenSet, margin = MARGIN_MS): boolean {
+  if (!tokens.expiresIn) return false
+  const expiresAt = tokens.updatedAt.getTime() + tokens.expiresIn * 1000
+  return expiresAt - Date.now() < margin
+}
+
+/**
+ * Ends the connection, Raycast revoking it in the background, and forgets
+ * everything loaded with it.
+ */
+export async function signOut(): Promise<void> {
+  await client().removeTokens()
+  cache.clear()
+}

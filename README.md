@@ -1,0 +1,32 @@
+# Nohead for Raycast
+
+Find the records in your [Nohead](https://nohead.io) projects from Raycast, without opening a browser.
+
+## Commands
+
+With several projects, **Records** starts on a list of them, grouped by organization, on the one you opened last; with one, it opens it.
+
+**Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ opens a record in Nohead's editor. Copy a record's ID, JSON or link. ⌘N opens a new record of the collection in Nohead.
+
+## Signing in
+
+The first command you run opens Nohead in your browser, where you choose the projects Raycast may use. Raycast keeps the sign-in; **Sign out of Nohead** in the actions ends it, as does logging out in the extension's settings.
+
+You need a Nohead account: [sign up at nohead.io](https://nohead.io).
+
+## Development
+
+```bash
+npm install
+npm run dev        # loads the extension into Raycast, reloading on changes
+npm test           # unit tests (Vitest)
+npm run lint && npm run typecheck && npm run build
+```
+
+To try it against a local Nohead, start it with the local API's URL, `NOHEAD_API_URL=http://localhost:3000 npm run dev`; its web app is expected on port 5173, and its sign-in is kept apart from Nohead's. Only development builds read it.
+
+Releases go to the Raycast Store with `npm run publish`, which opens a pull request in [raycast/extensions](https://github.com/raycast/extensions). Changes made there by others come back with `npx @raycast/api@latest pull-contributions`.
+
+## License
+
+MIT

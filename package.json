@@ -1,0 +1,63 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "nohead",
+  "title": "Nohead",
+  "description": "Search and browse the records in your Nohead projects.",
+  "icon": "icon.png",
+  "author": "enstyled",
+  "owner": "nohead",
+  "access": "public",
+  "license": "MIT",
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
+  "categories": [
+    "Developer Tools",
+    "Data",
+    "Productivity"
+  ],
+  "keywords": [
+    "cms",
+    "headless cms",
+    "content",
+    "api"
+  ],
+  "commands": [
+    {
+      "name": "records",
+      "title": "Records",
+      "subtitle": "Nohead",
+      "description": "Search a project's records, or browse them by collection, then copy them or open them in Nohead.",
+      "mode": "view",
+      "keywords": [
+        "search",
+        "collections",
+        "cms"
+      ]
+    }
+  ],
+  "dependencies": {
+    "@nohead/sdk": "^0.29.0",
+    "@raycast/api": "^2.15.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.0",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "node scripts/develop.mjs && ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
