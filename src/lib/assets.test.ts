@@ -1,6 +1,7 @@
 import type { Asset } from "@nohead/sdk"
 import { describe, expect, it } from "vitest"
 import {
+  accepts,
   assetMarkdown,
   formatBytes,
   previewMarkdown,
@@ -119,4 +120,19 @@ it.each([
   [15 * 1024 * 1024, "15 MB"],
 ])("formatBytes(%i) is %s", (bytes, text) => {
   expect(formatBytes(bytes)).toBe(text)
+})
+
+describe("accepts", () => {
+  it.each<[string[] | undefined, string, boolean]>([
+    [undefined, "application/pdf", true],
+    [[], "application/pdf", true],
+    [["image/*"], "image/png", true],
+    [["image/*"], "video/mp4", false],
+    [["image/*"], "images/png", false],
+    [["application/pdf"], "application/pdf", true],
+    [["application/pdf"], "application/pdfx", false],
+    [["image/png", "video/*"], "video/webm", true],
+  ])("%j takes %s: %s", (types, contentType, expected) => {
+    expect(accepts(types, contentType)).toBe(expected)
+  })
 })

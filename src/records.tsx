@@ -170,8 +170,9 @@ function CollectionItem(props: {
             )}
           </ActionPanel.Section>
           <CollectionActions
-            projectId={projectId}
+            project={project}
             collection={collection}
+            collections={collections}
             withOpen={false}
           />
           <ActionPanel.Section>

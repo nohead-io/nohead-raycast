@@ -28,7 +28,7 @@
       "name": "records",
       "title": "Records",
       "subtitle": "Nohead",
-      "description": "Search a project's records, or browse them by collection, then publish or copy them, or open them in Nohead.",
+      "description": "Search a project's records, or browse them by collection, then create, edit, publish or copy them, or open them in Nohead.",
       "mode": "view",
       "keywords": [
         "search",

@@ -113,8 +113,10 @@ export function CollectionRecords(props: {
           actions={
             <ActionPanel>
               <CollectionActions
-                projectId={projectId}
+                project={project}
                 collection={collection}
+                collections={collections}
+                onCreated={revalidate}
               />
             </ActionPanel>
           }

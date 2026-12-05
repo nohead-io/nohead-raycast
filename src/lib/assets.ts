@@ -90,3 +90,19 @@ export function formatBytes(bytes: number): string {
   }
   return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`
 }
+
+/**
+ * Whether an asset field takes a file of this type: its `accepted_types`
+ * name MIME types or `type/*` wildcards, and none means any file.
+ */
+export function accepts(
+  types: string[] | undefined,
+  contentType: string
+): boolean {
+  if (!types?.length) return true
+  return types.some((type) =>
+    type.endsWith("/*")
+      ? contentType.startsWith(type.slice(0, -1))
+      : type === contentType
+  )
+}

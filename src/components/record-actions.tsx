@@ -15,6 +15,7 @@ import { deleteWithRestore } from "../lib/delete"
 import { recordTitle } from "../lib/fields"
 import { nohead, web, type Project } from "../lib/nohead"
 import { collectionUrl, newRecordUrl } from "../lib/urls"
+import { RecordForm } from "./record-form"
 import { RecordPreview } from "./record-preview"
 import { SignOutAction } from "./sign-out-action"
 import { shortcut } from "../lib/shortcuts"
@@ -96,20 +97,39 @@ export function RecordActions(props: {
     })
   }
 
-  // Editing happens in Nohead's editor: ↵ in Show Record, ⌘↵ in the list.
-  const openInNohead = (
-    <Action.OpenInBrowser
-      title="Open in Nohead"
-      icon={canChange ? Icon.Pencil : Icon.Globe}
-      url={record.editor_url}
-    />
+  // Nohead's editor first (↵ in Show Record, ⌘↵ in the list), then a
+  // form here for quick changes.
+  const edit = (
+    <>
+      <Action.OpenInBrowser
+        title="Open in Nohead"
+        icon={canChange ? Icon.Pencil : Icon.Globe}
+        url={record.editor_url}
+      />
+      {canChange && collection && (
+        <Action.Push
+          title="Edit Record"
+          icon={Icon.Pencil}
+          shortcut={Keyboard.Shortcut.Common.Edit}
+          target={
+            <RecordForm
+              project={project}
+              collection={collection}
+              collections={props.collections}
+              record={record}
+              onSaved={props.onChange}
+            />
+          }
+        />
+      )}
+    </>
   )
 
   return (
     <ActionPanel title={title}>
       <ActionPanel.Section>
         {props.inPreview ? (
-          openInNohead
+          edit
         ) : (
           <>
             <Action.Push
@@ -125,7 +145,7 @@ export function RecordActions(props: {
                 />
               }
             />
-            {openInNohead}
+            {edit}
             {props.onToggleDetail && (
               <Action
                 title={props.showingDetail ? "Hide Details" : "Show Details"}
@@ -175,7 +195,12 @@ export function RecordActions(props: {
         )}
       </ActionPanel.Section>
       {collection && (
-        <CollectionActions projectId={projectId} collection={collection} />
+        <CollectionActions
+          project={project}
+          collection={collection}
+          collections={props.collections}
+          onCreated={props.onChange}
+        />
       )}
       <ActionPanel.Section>
         <Action
@@ -192,21 +217,42 @@ export function RecordActions(props: {
 
 /** A collection's own actions: a new record, and opening it in Nohead. */
 export function CollectionActions(props: {
-  projectId: string
+  project: Project
   collection: Collection
+  collections: Collection[]
+  /** After a record is created here. */
+  onCreated?: () => void
   /** Whether to offer opening it in Nohead, when nothing else does. */
   withOpen?: boolean
 }) {
-  const { collection, projectId, withOpen = true } = props
+  const { collection, project, withOpen = true } = props
+  const projectId = project.id
   const newRecord = newRecordUrl(web(), projectId, collection.id)
   return (
     <ActionPanel.Section title={collection.name}>
-      <Action.OpenInBrowser
-        title="Create Record in Nohead"
-        icon={Icon.Plus}
-        shortcut={Keyboard.Shortcut.Common.New}
-        url={newRecord}
-      />
+      {may("records:write", project) && (
+        <>
+          <Action.Push
+            title="Create Record"
+            icon={Icon.Plus}
+            shortcut={Keyboard.Shortcut.Common.New}
+            target={
+              <RecordForm
+                project={project}
+                collection={collection}
+                collections={props.collections}
+                onSaved={props.onCreated ?? (() => {})}
+              />
+            }
+          />
+          <Action.OpenInBrowser
+            title="Create Record in Nohead"
+            icon={Icon.Plus}
+            shortcut={shortcut("n", "shift")}
+            url={newRecord}
+          />
+        </>
+      )}
       {withOpen && (
         <Action.OpenInBrowser
           title="Open Collection in Nohead"
