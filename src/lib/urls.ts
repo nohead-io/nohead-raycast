@@ -41,3 +41,7 @@ export function newRecordUrl(
 ): string {
   return `${collectionUrl(web, projectId, collectionId)}/records/new`
 }
+
+export function assetsUrl(web: string, projectId: string): string {
+  return `${projectUrl(web, projectId)}/assets`
+}

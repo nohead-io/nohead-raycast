@@ -7,7 +7,7 @@ import { Cache, OAuth } from "@raycast/api"
 import { API, CLIENT } from "./api"
 import { providerId } from "./urls"
 
-const SCOPES = ["records:read", "schema:read", "search:read"]
+const SCOPES = ["records:read", "schema:read", "assets:read", "search:read"]
 
 // Refreshed when it expires within this long.
 const MARGIN_MS = 60_000

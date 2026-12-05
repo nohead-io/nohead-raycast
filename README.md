@@ -1,12 +1,14 @@
 # Nohead for Raycast
 
-Find the records in your [Nohead](https://nohead.io) projects from Raycast, without opening a browser.
+Find the records and assets in your [Nohead](https://nohead.io) projects from Raycast, and paste assets where you write, without opening a browser.
 
 ## Commands
 
-With several projects, **Records** starts on a list of them, grouped by organization, on the one you opened last; with one, it opens it.
+With several projects, **Records** and **Assets** start on a list of them, grouped by organization, on the one you opened last; with one, they open it.
 
 **Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ opens a record in Nohead's editor. Copy a record's ID, JSON or link. ⌘N opens a new record of the collection in Nohead.
+
+**Assets** shows the project's images and files as a grid, filtered by kind. ↵ shows an asset larger, with its details, where ↵ copies its URL and ⌘↵ pastes it, as ⌘↵ does in the grid. Paste or copy an asset's URL, its Markdown, or a resized image URL.
 
 ## Signing in
 
