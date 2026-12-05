@@ -7,6 +7,14 @@ export function liveFields(fields: Field[]): Field[] {
     .sort((a, b) => a.position - b.position)
 }
 
+/**
+ * The field a record is pictured by, as in Nohead's own lists: its first
+ * single asset field.
+ */
+export function coverField(fields: Field[] | undefined): Field | undefined {
+  return liveFields(fields ?? []).find((f) => f.type === "asset" && !f.multiple)
+}
+
 /** The field a record is named by: its first single text field. */
 export function titleField(fields: Field[] | undefined): Field | undefined {
   return liveFields(fields ?? []).find((f) => f.type === "text" && !f.multiple)

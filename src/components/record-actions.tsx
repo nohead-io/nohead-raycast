@@ -13,6 +13,7 @@ import { showFailure } from "../lib/data"
 import { recordTitle } from "../lib/fields"
 import { nohead, web, type Project } from "../lib/nohead"
 import { collectionUrl, newRecordUrl } from "../lib/urls"
+import { RecordPreview } from "./record-preview"
 import { SignOutAction } from "./sign-out-action"
 import { shortcut } from "../lib/shortcuts"
 
@@ -20,13 +21,22 @@ export function RecordActions(props: {
   project: Project
   record: NoheadRecord
   collection?: Collection
+  collections: Collection[]
   onChange: () => void
+  /** In the list: whether its details panel shows, and how to toggle it. */
+  showingDetail?: boolean
+  onToggleDetail?: () => void
+  /** In Show Record, where ↵ edits. */
+  inPreview?: boolean
 }) {
   const { record, project, collection } = props
   const projectId = project.id
   const title = recordTitle(collection?.fields, record)
 
-  /** The record's data as JSON, read again for it, its rich text as Markdown. */
+  /**
+   * The record's data as JSON, read again for it: a list's records hold
+   * rich text as plain text, where JSON keeps it as Markdown.
+   */
   async function copyJson() {
     const toast = await showToast({
       style: Toast.Style.Animated,
@@ -44,15 +54,46 @@ export function RecordActions(props: {
     }
   }
 
+  // Editing happens in Nohead's editor: ↵ in Show Record, ⌘↵ in the list.
+  const openInNohead = (
+    <Action.OpenInBrowser
+      title="Open in Nohead"
+      icon={Icon.Pencil}
+      url={record.editor_url}
+    />
+  )
+
   return (
     <ActionPanel title={title}>
       <ActionPanel.Section>
-        {/* Editing happens in Nohead's editor. */}
-        <Action.OpenInBrowser
-          title="Open in Nohead"
-          icon={Icon.Pencil}
-          url={record.editor_url}
-        />
+        {props.inPreview ? (
+          openInNohead
+        ) : (
+          <>
+            <Action.Push
+              title="Show Record"
+              icon={Icon.Eye}
+              target={
+                <RecordPreview
+                  project={project}
+                  record={record}
+                  collection={collection}
+                  collections={props.collections}
+                  onChange={props.onChange}
+                />
+              }
+            />
+            {openInNohead}
+            {props.onToggleDetail && (
+              <Action
+                title={props.showingDetail ? "Hide Details" : "Show Details"}
+                icon={Icon.Sidebar}
+                shortcut={shortcut("d")}
+                onAction={props.onToggleDetail}
+              />
+            )}
+          </>
+        )}
       </ActionPanel.Section>
       <ActionPanel.Section>
         <Action.CopyToClipboard

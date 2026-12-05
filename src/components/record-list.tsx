@@ -1,10 +1,13 @@
 import type { Collection, NoheadRecord } from "@nohead/sdk"
 import { ActionPanel, Color, Icon, List } from "@raycast/api"
-import { useCachedPromise } from "@raycast/utils"
+import { useCachedPromise, useCachedState } from "@raycast/utils"
 import { useRef, useState } from "react"
-import { recordTitle } from "../lib/fields"
+import { coverField, liveFields, recordTitle } from "../lib/fields"
 import { nohead, type Project } from "../lib/nohead"
+import { expandable, fieldLabel, namesOf, picturesOf } from "../lib/preview"
+import { assetIcon } from "./assets"
 import { CollectionActions, RecordActions } from "./record-actions"
+import { RecordMetadata } from "./record-metadata"
 import { Failure } from "./problem"
 
 const LIMIT = 50
@@ -12,13 +15,14 @@ const LIMIT = 50
 /**
  * A project's records, a page at a time as the list scrolls: with no
  * words, one collection's latest; otherwise a search, of one collection
- * or all of them with searchable fields.
+ * or all of them with searchable fields. One collection's embed what
+ * `expand` names; a search of all of them can't.
  */
 export function useRecords(
   projectId: string,
   query: string,
   options: {
-    collection?: { id: string }
+    collection?: { id: string; expand: string[] }
     /** Whether to load them at all, as the project's screen only searches. */
     execute?: boolean
   } = {}
@@ -26,18 +30,24 @@ export function useRecords(
   const abortable = useRef<AbortController>(null)
   const { collection, execute = true } = options
   return useCachedPromise(
-    (projectId: string, q: string, collectionId: string) =>
+    (projectId: string, q: string, collectionId: string, expand: string[]) =>
       async ({ cursor }: { cursor?: string }) => {
         const client = nohead(projectId)
         const request = { signal: abortable.current?.signal }
-        const params = { limit: LIMIT, cursor }
+        // Rich text as plain text, for the details' one line per field.
+        const params = { limit: LIMIT, cursor, rich_text: "text" as const }
         const page = !collectionId
           ? await client.search(q, params, request)
           : q
-            ? await client.records.search(collectionId, q, params, request)
+            ? await client.records.search(
+                collectionId,
+                q,
+                { ...params, expand },
+                request
+              )
             : await client.records.list(
                 collectionId,
-                { ...params, sort: "-updated_at" },
+                { ...params, expand, sort: "-updated_at" },
                 request
               )
         return {
@@ -46,32 +56,50 @@ export function useRecords(
           cursor: page.meta.next_cursor ?? undefined,
         }
       },
-    [projectId, query.trim(), collection?.id ?? ""],
+    [projectId, query.trim(), collection?.id ?? "", collection?.expand ?? []],
     { execute, keepPreviousData: true, abortable }
   )
+}
+
+/** Whether the lists show each record's fields beside it. */
+export function useShowingDetail() {
+  return useCachedState("records-detail", false)
 }
 
 /** One collection's records, newest first, with a search of its own. */
 export function CollectionRecords(props: {
   project: Project
   collection: Collection
+  collections: Collection[]
 }) {
-  const { project, collection } = props
+  const { project, collection, collections } = props
   const projectId = project.id
   const [query, setQuery] = useState("")
+  const [showingDetail, setShowingDetail] = useShowingDetail()
   const {
     data: records = [],
     isLoading,
     error,
     revalidate,
     pagination,
-  } = useRecords(projectId, query, { collection: { id: collection.id } })
+  } = useRecords(projectId, query, {
+    collection: {
+      id: collection.id,
+      // Each record's cover, for its icon; what else it points at only for
+      // the details: a page with a gallery a record embeds is many times
+      // the size.
+      expand: showingDetail
+        ? expandable(collection.fields, collections)
+        : [coverField(collection.fields)?.key ?? []].flat(),
+    },
+  })
 
   return (
     <List
       navigationTitle={project.name}
       isLoading={isLoading}
       pagination={pagination}
+      isShowingDetail={showingDetail && records.length > 0}
       searchBarPlaceholder={`Search records in ${collection.name}`}
       onSearchTextChange={setQuery}
       throttle
@@ -101,7 +129,10 @@ export function CollectionRecords(props: {
             project={project}
             record={record}
             collection={collection}
+            collections={collections}
             onChange={revalidate}
+            showingDetail={showingDetail}
+            onToggleDetail={() => setShowingDetail(!showingDetail)}
           />
         ))}
       </List.Section>
@@ -114,27 +145,77 @@ export function RecordItem(props: {
   project: Project
   record: NoheadRecord
   collection?: Collection
+  collections: Collection[]
   onChange: () => void
+  showingDetail: boolean
+  onToggleDetail: () => void
   showCollection?: boolean
 }) {
-  const { record, collection } = props
+  const { record, collection, showingDetail } = props
+  const cover = coverField(collection?.fields)
+  const picture = cover && picturesOf(record, cover)[0]?.asset
   return (
     <List.Item
-      icon={Icon.Document}
+      icon={picture ? assetIcon(picture) : Icon.Document}
       title={recordTitle(collection?.fields, record)}
       subtitle={props.showCollection ? collection?.name : undefined}
-      accessories={[
-        record.published_at
-          ? { tag: { value: "Published", color: Color.Green } }
-          : { tag: { value: "Unpublished", color: Color.SecondaryText } },
-        { date: new Date(record.updated_at), tooltip: "Updated" },
-      ]}
+      accessories={
+        showingDetail
+          ? undefined
+          : [
+              record.published_at
+                ? { tag: { value: "Published", color: Color.Green } }
+                : { tag: { value: "Unpublished", color: Color.SecondaryText } },
+              { date: new Date(record.updated_at), tooltip: "Updated" },
+            ]
+      }
+      detail={
+        <RecordDetail
+          record={record}
+          collection={collection}
+          collections={props.collections}
+          showCollection={props.showCollection}
+        />
+      }
       actions={
         <RecordActions
           project={props.project}
           record={record}
           collection={collection}
+          collections={props.collections}
           onChange={props.onChange}
+          showingDetail={showingDetail}
+          onToggleDetail={props.onToggleDetail}
+        />
+      }
+    />
+  )
+}
+
+function RecordDetail(props: {
+  record: NoheadRecord
+  collection?: Collection
+  collections: Collection[]
+  /** In a project's search, whose title names no collection. */
+  showCollection?: boolean
+}) {
+  const { record } = props
+  const names = namesOf(record, props.collections)
+  // Every field, each a line at most, as the panel is narrow.
+  const labels = liveFields(props.collection?.fields ?? []).map((field) =>
+    fieldLabel(field, record, names, 200)
+  )
+  return (
+    <List.Item.Detail
+      metadata={
+        <RecordMetadata
+          record={record}
+          labels={labels}
+          collection={
+            props.showCollection
+              ? (props.collection?.name ?? record.collection_id)
+              : undefined
+          }
         />
       }
     />

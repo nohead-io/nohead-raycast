@@ -6,7 +6,7 @@ Find the records and assets in your [Nohead](https://nohead.io) projects from Ra
 
 With several projects, **Records** and **Assets** start on a list of them, grouped by organization, on the one you opened last; with one, they open it.
 
-**Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ opens a record in Nohead's editor. Copy a record's ID, JSON or link. ⌘N opens a new record of the collection in Nohead.
+**Records** shows the project's collections. ↵ opens a collection's latest records, with a search of their own; typing searches the records of every collection. ↵ shows a record: its rich text to read, and every field beside it, lists, related records and assets as tags with their thumbnails. There ↵ opens it in Nohead's editor, as ⌘↵ does in the list. Copy a record's ID, JSON or link. ⌘N opens a new record of the collection in Nohead.
 
 **Assets** shows the project's images and files as a grid, filtered by kind. ↵ shows an asset larger, with its details, where ↵ copies its URL and ⌘↵ pastes it, as ⌘↵ does in the grid. Paste or copy an asset's URL, its Markdown, or a resized image URL; edit its alt text, or delete it.
 

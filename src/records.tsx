@@ -7,6 +7,7 @@ import {
   CollectionRecords,
   RecordItem,
   useRecords,
+  useShowingDetail,
 } from "./components/record-list"
 import { ProjectsOr } from "./components/projects"
 import { Failure } from "./components/problem"
@@ -34,6 +35,7 @@ function ProjectRecords(props: {
     revalidate: reloadCollections,
   } = useCollections(projectId)
   const [query, setQuery] = useState("")
+  const [showingDetail, setShowingDetail] = useShowingDetail()
   const searching = query.trim() !== ""
   const {
     data: records = [],
@@ -57,6 +59,7 @@ function ProjectRecords(props: {
       navigationTitle={props.root ? undefined : project.name}
       isLoading={loadingCollections || (searching && isLoading)}
       pagination={searching ? pagination : undefined}
+      isShowingDetail={showingDetail && shownRecords.length > 0}
       searchBarPlaceholder={`Search records in ${project.name}`}
       onSearchTextChange={setQuery}
       throttle
@@ -98,6 +101,7 @@ function ProjectRecords(props: {
             key={collection.id}
             project={project}
             collection={collection}
+            collections={collections}
             onRefresh={reloadCollections}
           />
         ))}
@@ -109,7 +113,10 @@ function ProjectRecords(props: {
             project={project}
             record={record}
             collection={byId.get(record.collection_id)}
+            collections={collections}
             onChange={revalidate}
+            showingDetail={showingDetail}
+            onToggleDetail={() => setShowingDetail(!showingDetail)}
             showCollection
           />
         ))}
@@ -121,15 +128,21 @@ function ProjectRecords(props: {
 function CollectionItem(props: {
   project: Project
   collection: Collection
+  collections: Collection[]
   onRefresh: () => void
 }) {
-  const { project, collection } = props
+  const { project, collection, collections } = props
   const projectId = project.id
   return (
     <List.Item
       icon={Icon.Folder}
       title={collection.name}
       subtitle={collection.description ?? undefined}
+      detail={
+        <List.Item.Detail
+          markdown={`# ${collection.name}\n\n${collection.description ?? ""}`}
+        />
+      }
       actions={
         <ActionPanel title={collection.name}>
           <ActionPanel.Section>
@@ -137,7 +150,11 @@ function CollectionItem(props: {
               title="Show Records"
               icon={Icon.List}
               target={
-                <CollectionRecords project={project} collection={collection} />
+                <CollectionRecords
+                  project={project}
+                  collection={collection}
+                  collections={collections}
+                />
               }
             />
             <Action.OpenInBrowser
