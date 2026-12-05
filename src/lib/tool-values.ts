@@ -1,5 +1,6 @@
 import { ValidationError, type Field, type RecordData } from "@nohead/sdk"
 import { liveFields } from "./fields"
+import type { Schedule } from "./schedule"
 
 /** How long a value runs in a list of records or a confirmation. */
 const SHORT = 300
@@ -87,4 +88,52 @@ export function explain(error: unknown): Error {
     return new Error(fields ? `${error.message} (${fields})` : error.message)
   }
   return error instanceof Error ? error : new Error(String(error))
+}
+
+/** An ISO 8601 date and time, to the minute at least, with or without an offset. */
+const DATE_TIME =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/
+
+/**
+ * A time the AI wrote: an ISO 8601 date and time, read in the person's time
+ * zone without an offset; "none" for no time; left out, undefined. A date
+ * alone isn't one: JavaScript would read it as midnight in UTC.
+ */
+export function parseTime(
+  text: string | undefined,
+  name: string
+): string | null | undefined {
+  if (text === undefined || text.trim() === "") return undefined
+  if (text.trim().toLowerCase() === "none") return null
+  const at = new Date(text.trim())
+  if (!DATE_TIME.test(text.trim()) || Number.isNaN(at.getTime()))
+    throw new Error(
+      `\`${name}\` must be a date and time like 2026-12-08T09:00, or "none".`
+    )
+  return at.toISOString()
+}
+
+/**
+ * The whole schedule a change sets, as Nohead replaces it whole: the times
+ * given, and the current ones where none is.
+ */
+export function nextSchedule(
+  current: Schedule | null,
+  times: { publishAt?: string; unpublishAt?: string },
+  published = false
+): Schedule {
+  const publish = parseTime(times.publishAt, "publishAt")
+  const unpublish = parseTime(times.unpublishAt, "unpublishAt")
+  if (publish === undefined && unpublish === undefined)
+    throw new Error(
+      'Give `publishAt` or `unpublishAt`; "none" for both cancels the schedule.'
+    )
+  // As Nohead's Schedule dialog offers only unpublishing a live record.
+  if (published && publish)
+    throw new Error("It's published already: give only `unpublishAt`.")
+  return {
+    publish_at: publish === undefined ? (current?.publish_at ?? null) : publish,
+    unpublish_at:
+      unpublish === undefined ? (current?.unpublish_at ?? null) : unpublish,
+  }
 }

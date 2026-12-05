@@ -18,7 +18,7 @@ Quicklinks make what you use most a command of its own: a collection's records (
 
 ## Raycast AI
 
-Mention **@nohead** in Raycast AI to ask about your projects, or have it make changes for you: "what's in the FAQ about shipping?", "add a post about our new studio". It reads collections, records and assets on its own, and asks you to confirm each record it creates or changes, showing the changes first. A record changed by someone else since it read it isn't overwritten.
+Mention **@nohead** in Raycast AI to ask about your projects, or have it make changes for you: "what's in the FAQ about shipping?", "add a post about our new studio", "publish the timber post on Monday at 9". It reads collections, records and assets on its own, and asks you to confirm each record it creates, changes, publishes, unpublishes, schedules or deletes, showing the changes first. It publishes only when you ask it to, and a record changed by someone else since it read it isn't overwritten.
 
 ## Signing in
 

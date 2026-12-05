@@ -1,6 +1,13 @@
 import { ValidationError, type Field } from "@nohead/sdk"
 import { describe, expect, it } from "vitest"
-import { describeField, explain, parseData, shorten } from "./tool-values"
+import {
+  describeField,
+  explain,
+  nextSchedule,
+  parseData,
+  parseTime,
+  shorten,
+} from "./tool-values"
 
 describe("parseData", () => {
   it.each<[string, string | undefined, object]>([
@@ -81,5 +88,86 @@ describe("explain", () => {
       new Headers()
     )
     expect(explain(error).message).toContain("(title: can't be blank)")
+  })
+})
+
+describe("parseTime", () => {
+  // Read in the machine's time zone, as the person's.
+  const nine = new Date(2026, 11, 8, 9, 0).toISOString()
+
+  it.each<[string, string | undefined, string | null | undefined]>([
+    ["a local time, in the person's time zone", "2026-12-08T09:00", nine],
+    [
+      "a time with an offset",
+      "2026-12-08T09:00:00Z",
+      "2026-12-08T09:00:00.000Z",
+    ],
+    ["none, to cancel it", "None", null],
+    ["nothing, to keep it", undefined, undefined],
+    ["blank, to keep it", " ", undefined],
+  ])("%s", (_, text, expected) => {
+    expect(parseTime(text, "publishAt")).toBe(expected)
+  })
+
+  it.each([
+    ["words", "next Monday"],
+    ["a date alone, which would be midnight in UTC", "2026-12-08"],
+    ["a number JavaScript reads as a date", "12"],
+  ])("refuses %s, naming the input", (_, text) => {
+    expect(() => parseTime(text, "publishAt")).toThrow(/`publishAt`/)
+  })
+})
+
+describe("nextSchedule", () => {
+  const current = {
+    publish_at: "2026-12-08T08:00:00.000Z",
+    unpublish_at: "2026-12-20T17:00:00.000Z",
+  }
+
+  it.each([
+    [
+      "keeps the times not given",
+      { unpublishAt: "2026-12-24T17:00:00Z" },
+      { ...current, unpublish_at: "2026-12-24T17:00:00.000Z" },
+    ],
+    [
+      "clears one given as none",
+      { publishAt: "none" },
+      { publish_at: null, unpublish_at: current.unpublish_at },
+    ],
+    [
+      "clears both, to cancel it",
+      { publishAt: "none", unpublishAt: "none" },
+      { publish_at: null, unpublish_at: null },
+    ],
+  ])("%s", (_, times, expected) => {
+    expect(nextSchedule(current, times)).toEqual(expected)
+  })
+
+  it("needs a time to change", () => {
+    expect(() => nextSchedule(current, {})).toThrow(/`publishAt`/)
+  })
+
+  it("refuses a time to publish a published record", () => {
+    expect(() =>
+      nextSchedule(null, { publishAt: "2026-12-08T08:00:00Z" }, true)
+    ).toThrow(/published already/)
+  })
+
+  it("unpublishes a published record, ignoring none for publishing", () => {
+    expect(
+      nextSchedule(
+        null,
+        { publishAt: "none", unpublishAt: "2026-12-20T17:00:00Z" },
+        true
+      )
+    ).toEqual({ publish_at: null, unpublish_at: "2026-12-20T17:00:00.000Z" })
+  })
+
+  it("starts from no schedule", () => {
+    expect(nextSchedule(null, { publishAt: "2026-12-08T08:00:00Z" })).toEqual({
+      publish_at: "2026-12-08T08:00:00.000Z",
+      unpublish_at: null,
+    })
   })
 })
