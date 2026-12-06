@@ -21,6 +21,9 @@ updates:
       # typescript-eslint does not support TypeScript 7 yet.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # The exact version @raycast/api declares as its peer, so one copy is
+      # installed: moved by hand with @raycast/api.
+      - dependency-name: "@types/react"
     groups:
       npm-security:
         applies-to: security-updates
