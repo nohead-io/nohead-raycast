@@ -1,0 +1,9 @@
+# Only this repository needs these: `npm run publish` sends the Raycast Store
+# a copy without them (scripts/publish.sh), as the Store asks.
+*.test.ts export-ignore
+vitest.config.ts export-ignore
+scripts/ export-ignore
+LICENSE export-ignore
+CONTRIBUTING.md export-ignore
+.gitleaks.toml export-ignore
+.gitattributes export-ignore

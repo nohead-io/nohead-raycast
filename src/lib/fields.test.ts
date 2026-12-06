@@ -3,10 +3,7 @@ import { expect, it } from "vitest"
 import { recordTitle } from "./fields"
 
 let position = 0
-function field(
-  type: Field["type"],
-  overrides: Partial<Field> & { configuration?: object } = {}
-): Field {
+function field(type: Field["type"], overrides: Partial<Field> & { configuration?: object } = {}): Field {
   const { configuration, ...rest } = overrides
   position += 1
   return {
@@ -30,14 +27,7 @@ function field(
 }
 
 it("recordTitle is the first single text field, else the ID", () => {
-  const fields = [
-    field("integer", { key: "n" }),
-    field("text", { key: "name" }),
-  ]
-  expect(recordTitle(fields, { id: "rec_1", data: { name: "Ada" } })).toBe(
-    "Ada"
-  )
-  expect(recordTitle(fields, { id: "rec_1", data: { name: " " } })).toBe(
-    "rec_1"
-  )
+  const fields = [field("integer", { key: "n" }), field("text", { key: "name" })]
+  expect(recordTitle(fields, { id: "rec_1", data: { name: "Ada" } })).toBe("Ada")
+  expect(recordTitle(fields, { id: "rec_1", data: { name: " " } })).toBe("rec_1")
 })

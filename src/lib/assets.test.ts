@@ -1,14 +1,6 @@
 import type { Asset } from "@nohead/sdk"
 import { describe, expect, it } from "vitest"
-import {
-  accepts,
-  assetMarkdown,
-  formatBytes,
-  previewMarkdown,
-  resizedUrl,
-  resizeWidths,
-  thumbnailUrl,
-} from "./assets"
+import { accepts, assetMarkdown, formatBytes, previewMarkdown, resizedUrl, resizeWidths, thumbnailUrl } from "./assets"
 
 function asset(overrides: Partial<Asset>): Asset {
   return {
@@ -45,10 +37,7 @@ const pdf = asset({
 
 describe("assetMarkdown", () => {
   it.each([
-    [
-      image,
-      "![The old harbour](https://images.nohead.io/_/plain/x/harbour.jpg)",
-    ],
+    [image, "![The old harbour](https://images.nohead.io/_/plain/x/harbour.jpg)"],
     [pdf, "[menu.pdf](https://files.nohead.io/x/menu.pdf)"],
     [asset({}), null],
   ])("%#", (a, markdown) => {
@@ -58,9 +47,7 @@ describe("assetMarkdown", () => {
 
 describe("previewMarkdown", () => {
   it("shows an image resized, never past its own width", () => {
-    expect(previewMarkdown(image)).toMatch(
-      /^!\[The old harbour\]\(https:\/\/images\.nohead\.io\/.*1000.*\)$/
-    )
+    expect(previewMarkdown(image)).toMatch(/^!\[The old harbour\]\(https:\/\/images\.nohead\.io\/.*1000.*\)$/)
   })
 
   it.each([
@@ -82,28 +69,16 @@ it("resizedUrl never asks for more than the image's width, and none for a file",
 })
 
 it.each([
-  [
-    "all for a wide image",
-    asset({ image_url: "x", width: 3000 }),
-    [400, 800, 1200, 1600],
-  ],
+  ["all for a wide image", asset({ image_url: "x", width: 3000 }), [400, 800, 1200, 1600]],
   ["up to a narrow image's own width", image, [400, 800, 1000]],
-  [
-    "all when the width is unknown",
-    asset({ image_url: "x", width: null }),
-    [400, 800, 1200, 1600],
-  ],
+  ["all when the width is unknown", asset({ image_url: "x", width: null }), [400, 800, 1200, 1600]],
   ["none for a file", pdf, []],
 ])("resizeWidths offers %s", (_, a, widths) => {
   expect(resizeWidths(a)).toEqual(widths)
 })
 
 it.each([
-  [
-    "a square of an image",
-    image,
-    "https://images.nohead.io/_/rs:fill:64:64/g:sm/plain/x/harbour.jpg@webp",
-  ],
+  ["a square of an image", image, "https://images.nohead.io/_/rs:fill:64:64/g:sm/plain/x/harbour.jpg@webp"],
   [
     "the preview of another file",
     asset({ ...pdf, preview_url: "https://images.nohead.io/_/p/menu.jpg" }),

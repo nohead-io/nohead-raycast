@@ -4,23 +4,11 @@ import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { afterAll, describe, expect, it } from "vitest"
-import {
-  describeField,
-  explain,
-  localFile,
-  nextSchedule,
-  parseData,
-  parseTime,
-  shorten,
-} from "./tool-values"
+import { describeField, explain, localFile, nextSchedule, parseData, parseTime, shorten } from "./tool-values"
 
 describe("parseData", () => {
   it.each<[string, string | undefined, object]>([
-    [
-      "an object",
-      '{"title": "Hello", "tags": ["a"]}',
-      { title: "Hello", tags: ["a"] },
-    ],
+    ["an object", '{"title": "Hello", "tags": ["a"]}', { title: "Hello", tags: ["a"] }],
     ["nothing, for no changes", undefined, {}],
     ["blank, for no changes", "  ", {}],
   ])("reads %s", (_, text, data) => {
@@ -85,9 +73,7 @@ describe("explain", () => {
         error: {
           type: "validation_error",
           message: "Record validation failed",
-          details: [
-            { field: "title", code: "required", message: "can't be blank" },
-          ],
+          details: [{ field: "title", code: "required", message: "can't be blank" }],
         },
       },
       new Headers()
@@ -102,11 +88,7 @@ describe("parseTime", () => {
 
   it.each<[string, string | undefined, string | null | undefined]>([
     ["a local time, in the person's time zone", "2026-12-08T09:00", nine],
-    [
-      "a time with an offset",
-      "2026-12-08T09:00:00Z",
-      "2026-12-08T09:00:00.000Z",
-    ],
+    ["a time with an offset", "2026-12-08T09:00:00Z", "2026-12-08T09:00:00.000Z"],
     ["none, to cancel it", "None", null],
     ["nothing, to keep it", undefined, undefined],
     ["blank, to keep it", " ", undefined],
@@ -135,16 +117,8 @@ describe("nextSchedule", () => {
       { unpublishAt: "2026-12-24T17:00:00Z" },
       { ...current, unpublish_at: "2026-12-24T17:00:00.000Z" },
     ],
-    [
-      "clears one given as none",
-      { publishAt: "none" },
-      { publish_at: null, unpublish_at: current.unpublish_at },
-    ],
-    [
-      "clears both, to cancel it",
-      { publishAt: "none", unpublishAt: "none" },
-      { publish_at: null, unpublish_at: null },
-    ],
+    ["clears one given as none", { publishAt: "none" }, { publish_at: null, unpublish_at: current.unpublish_at }],
+    ["clears both, to cancel it", { publishAt: "none", unpublishAt: "none" }, { publish_at: null, unpublish_at: null }],
   ])("%s", (_, times, expected) => {
     expect(nextSchedule(current, times)).toEqual(expected)
   })
@@ -154,19 +128,14 @@ describe("nextSchedule", () => {
   })
 
   it("refuses a time to publish a published record", () => {
-    expect(() =>
-      nextSchedule(null, { publishAt: "2026-12-08T08:00:00Z" }, true)
-    ).toThrow(/published already/)
+    expect(() => nextSchedule(null, { publishAt: "2026-12-08T08:00:00Z" }, true)).toThrow(/published already/)
   })
 
   it("unpublishes a published record, ignoring none for publishing", () => {
-    expect(
-      nextSchedule(
-        null,
-        { publishAt: "none", unpublishAt: "2026-12-20T17:00:00Z" },
-        true
-      )
-    ).toEqual({ publish_at: null, unpublish_at: "2026-12-20T17:00:00.000Z" })
+    expect(nextSchedule(null, { publishAt: "none", unpublishAt: "2026-12-20T17:00:00Z" }, true)).toEqual({
+      publish_at: null,
+      unpublish_at: "2026-12-20T17:00:00.000Z",
+    })
   })
 
   it("starts from no schedule", () => {
@@ -209,23 +178,11 @@ describe("localFile", () => {
   it.each([
     ["a relative path", "studio photo.jpg", /absolute path/],
     ["a hidden file", join(folder, ".env"), /Hidden files/],
-    [
-      "a file in a hidden folder",
-      join(homedir(), ".ssh", "id_ed25519"),
-      /Hidden files/,
-    ],
+    ["a file in a hidden folder", join(homedir(), ".ssh", "id_ed25519"), /Hidden files/],
     ["a link to a hidden file", join(folder, "notes.txt"), /Hidden files/],
-    [
-      "a file in ~/Library",
-      "~/Library/Keychains/login.keychain-db",
-      /~\/Library/,
-    ],
+    ["a file in ~/Library", "~/Library/Keychains/login.keychain-db", /~\/Library/],
     ["~/Library in another case", "~/library/Cookies.binarycookies", /Hidden/],
-    [
-      "a file in ~/AppData, Windows' Library",
-      "~/AppData/Roaming/Code/User/settings.json",
-      /~\/AppData/,
-    ],
+    ["a file in ~/AppData, Windows' Library", "~/AppData/Roaming/Code/User/settings.json", /~\/AppData/],
     ["a missing file", join(folder, "gone.jpg"), /no file at/],
     ["a folder", folder, /no file at/],
   ])("refuses %s", (_, text, message) => {
