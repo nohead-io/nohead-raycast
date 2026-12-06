@@ -19,27 +19,9 @@ describe("permits", () => {
     ["scope and role", "records:write", "records:write", editor, true],
     ["a role that only reads", "records:write", "records:write", viewer, false],
     ["scopes that only read", "records:write", "records:read", editor, false],
-    [
-      "publishing, by records:write",
-      "records:publish",
-      "records:write",
-      editor,
-      true,
-    ],
-    [
-      "publishing, by the role",
-      "records:publish",
-      "records:write",
-      viewer,
-      false,
-    ],
-    [
-      "no role known, by scope",
-      "assets:write",
-      "assets:write",
-      undefined,
-      true,
-    ],
+    ["publishing, by records:write", "records:publish", "records:write", editor, true],
+    ["publishing, by the role", "records:publish", "records:write", viewer, false],
+    ["no role known, by scope", "assets:write", "assets:write", undefined, true],
   ])("%s", (_, change, scopes, role, expected) => {
     expect(permits(change, scopes, role)).toBe(expected)
   })

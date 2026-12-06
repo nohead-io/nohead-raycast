@@ -14,27 +14,9 @@ it("dateTime writes a timestamp to the minute, in the person's time", () => {
 
 it.each([
   ["a calendar date on its own day", "2026-12-17", undefined, "17", null],
-  [
-    "a moment in the person's time",
-    "2026-12-17T16:00:00Z",
-    undefined,
-    "17",
-    /\b11:00\b/,
-  ],
-  [
-    "a moment in the field's time zone",
-    "2026-12-17T16:00:00Z",
-    "Asia/Tokyo",
-    "18",
-    /\b0?1:00\b/,
-  ],
-  [
-    "a moment in the person's time for a zone unknown here",
-    "2026-12-17T16:00:00Z",
-    "Mars/Olympus",
-    "17",
-    /\b11:00\b/,
-  ],
+  ["a moment in the person's time", "2026-12-17T16:00:00Z", undefined, "17", /\b11:00\b/],
+  ["a moment in the field's time zone", "2026-12-17T16:00:00Z", "Asia/Tokyo", "18", /\b0?1:00\b/],
+  ["a moment in the person's time for a zone unknown here", "2026-12-17T16:00:00Z", "Mars/Olympus", "17", /\b11:00\b/],
 ])("dateValue writes %s", (_, value, timeZone, day, time) => {
   const text = dateValue(value, timeZone)
   expect(text).toMatch(new RegExp(`\\b${day}\\b`))

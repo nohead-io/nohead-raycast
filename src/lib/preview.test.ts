@@ -1,20 +1,9 @@
 import type { Asset, Collection, Field, NoheadRecord } from "@nohead/sdk"
 import { describe, expect, it } from "vitest"
 import { dateValue, numberValue } from "./format"
-import {
-  expandable,
-  linkOf,
-  namesOf,
-  picturesOf,
-  recordPreview,
-} from "./preview"
+import { expandable, linkOf, namesOf, picturesOf, recordPreview } from "./preview"
 
-function field(
-  key: string,
-  type: Field["type"],
-  multiple = false,
-  configuration: object = {}
-): Field {
+function field(key: string, type: Field["type"], multiple = false, configuration: object = {}): Field {
   return {
     id: `fld_${key}`,
     key,
@@ -66,34 +55,23 @@ describe("recordPreview", () => {
 
   it("puts the title, rich text and JSON in the body", () => {
     expect(preview.markdown).toBe(
-      [
-        "# Harbour",
-        "The **old** harbour.",
-        '---\n\n```json\n{\n  "theme": "dark"\n}\n```',
-      ].join("\n\n")
+      ["# Harbour", "The **old** harbour.", '---\n\n```json\n{\n  "theme": "dark"\n}\n```'].join("\n\n")
     )
   })
 
   it("parts long fields by rules, unnamed", () => {
     const { markdown } = recordPreview(
-      [
-        field("title", "text"),
-        field("summary", "long_text"),
-        field("body", "rich_text"),
-      ],
+      [field("title", "text"), field("summary", "long_text"), field("body", "rich_text")],
       { id: "rec_1", data: { title: "Harbour", summary: "Old", body: "New" } }
     )
     expect(markdown).toBe("# Harbour\n\nOld\n\n---\n\nNew")
   })
 
   it("shows long text as written, not as Markdown", () => {
-    const { markdown } = recordPreview(
-      [field("title", "text"), field("summary", "long_text")],
-      {
-        id: "rec_1",
-        data: { title: "Harbour", summary: "#1 priority\n* not a list" },
-      }
-    )
+    const { markdown } = recordPreview([field("title", "text"), field("summary", "long_text")], {
+      id: "rec_1",
+      data: { title: "Harbour", summary: "#1 priority\n* not a list" },
+    })
     expect(markdown).toBe("# Harbour\n\n\\#1 priority  \n\\* not a list")
   })
 
@@ -113,10 +91,10 @@ describe("recordPreview", () => {
 
   it("shows a single value in full, untagged", () => {
     const long = "x".repeat(300)
-    const { labels } = recordPreview(
-      [field("title", "text"), field("place", "text")],
-      { id: "rec_1", data: { title: "Harbour", place: long } }
-    )
+    const { labels } = recordPreview([field("title", "text"), field("place", "text")], {
+      id: "rec_1",
+      data: { title: "Harbour", place: long },
+    })
     expect(labels[0]).toEqual({ title: "Place", text: long })
   })
 
@@ -206,12 +184,7 @@ describe("pictures", () => {
   const helena = { id: "rec_2", data: {}, expanded: { portrait: quay } }
 
   it.each([
-    [
-      "one asset",
-      field("photo", "asset"),
-      quay,
-      [{ id: "ast_1", asset: quay }],
-    ],
+    ["one asset", field("photo", "asset"), quay, [{ id: "ast_1", asset: quay }]],
     [
       "a list of assets",
       field("gallery", "asset", true),
@@ -221,18 +194,8 @@ describe("pictures", () => {
         { id: "ast_2", asset: dock },
       ],
     ],
-    [
-      "a related record by its cover",
-      author,
-      helena,
-      [{ id: "rec_2", asset: quay }],
-    ],
-    [
-      "one without a cover by its ID only",
-      author,
-      { id: "rec_2", data: {} },
-      [{ id: "rec_2" }],
-    ],
+    ["a related record by its cover", author, helena, [{ id: "rec_2", asset: quay }]],
+    ["one without a cover by its ID only", author, { id: "rec_2", data: {} }, [{ id: "rec_2" }]],
     ["nothing it didn't embed", author, undefined, []],
   ])("picturesOf pictures %s", (_, f, embedded, pictures) => {
     expect(picturesOf({ expanded: { [f.key]: embedded } }, f)).toEqual(pictures)
@@ -249,11 +212,7 @@ describe("pictures", () => {
     ["rec_3", "Leela"],
   ])
   it.each([
-    [
-      "one by a tag, as among others",
-      { authors: [helena] },
-      [{ name: "Helena", asset: quay }],
-    ],
+    ["one by a tag, as among others", { authors: [helena] }, [{ name: "Helena", asset: quay }]],
     [
       "several by tags, each with its picture",
       { authors: [helena, { id: "rec_3", data: {} }] },
@@ -265,11 +224,7 @@ describe("pictures", () => {
       [{ name: "Helena" }, { name: "Leela" }],
     ],
   ])("recordPreview pictures %s", (_, expanded, tags) => {
-    const { labels } = recordPreview(
-      [field("title", "text"), authors],
-      read(expanded),
-      names
-    )
+    const { labels } = recordPreview([field("title", "text"), authors], read(expanded), names)
     // Only the tags: the text is the names, tested above.
     expect(labels[0]?.tags).toEqual(tags)
   })
@@ -308,26 +263,14 @@ describe("pictures", () => {
       })
     )
   it.each([
-    [
-      "adds a related record's cover",
-      [author, field("photo", "asset")],
-      ["photo", "author.portrait"],
-    ],
+    ["adds a related record's cover", [author, field("photo", "asset")], ["photo", "author.portrait"]],
     [
       "its own cover first, even after five others",
       [...relations(5), field("photo", "asset")],
       ["photo", "rel0", "rel1", "rel2", "rel3"],
     ],
-    [
-      "only while there's room among the five",
-      relations(4),
-      ["rel0.portrait", "rel1", "rel2", "rel3"],
-    ],
-    [
-      "none when five fields fill it",
-      relations(5),
-      ["rel0", "rel1", "rel2", "rel3", "rel4"],
-    ],
+    ["only while there's room among the five", relations(4), ["rel0.portrait", "rel1", "rel2", "rel3"]],
+    ["none when five fields fill it", relations(5), ["rel0", "rel1", "rel2", "rel3", "rel4"]],
     [
       "none for a collection without a cover",
       [field("tag", "relation", false, { target_collection_id: "col_tags" })],
@@ -343,26 +286,11 @@ describe("links", () => {
   const email = field("email", "text", false, { format: "email" })
 
   it.each([
-    [
-      "a URL to itself",
-      website,
-      "https://smallhours.example",
-      "https://smallhours.example",
-    ],
+    ["a URL to itself", website, "https://smallhours.example", "https://smallhours.example"],
     ["only http and https", website, "javascript:alert(1)", undefined],
-    [
-      "an email to a new mail",
-      email,
-      "ada@smallhours.example",
-      "mailto:ada@smallhours.example",
-    ],
+    ["an email to a new mail", email, "ada@smallhours.example", "mailto:ada@smallhours.example"],
     ["no empty email", email, "", undefined],
-    [
-      "no text without a format",
-      field("note", "text"),
-      "https://smallhours.example",
-      undefined,
-    ],
+    ["no text without a format", field("note", "text"), "https://smallhours.example", undefined],
   ])("linkOf opens %s", (_, f, value, link) => {
     expect(linkOf(f, value)).toBe(link)
   })
@@ -384,11 +312,7 @@ describe("links", () => {
         { name: "b@x.example", link: "mailto:b@x.example" },
       ],
     ],
-    [
-      "the right tag past an empty item",
-      ["", "b@x.example"],
-      [{ name: "b@x.example", link: "mailto:b@x.example" }],
-    ],
+    ["the right tag past an empty item", ["", "b@x.example"], [{ name: "b@x.example", link: "mailto:b@x.example" }]],
   ])("recordPreview links %s", (_, value, tags) => {
     const emails = field("emails", "text", true, { format: "email" })
     const { labels } = recordPreview([field("title", "text"), emails], {

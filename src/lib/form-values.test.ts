@@ -1,18 +1,8 @@
 import type { Field } from "@nohead/sdk"
 import { describe, expect, it } from "vitest"
-import {
-  editable,
-  fromFormValue,
-  placeholder,
-  toFormValue,
-  writtenData,
-  type FormValue,
-} from "./form-values"
+import { editable, fromFormValue, placeholder, toFormValue, writtenData, type FormValue } from "./form-values"
 
-function field(
-  type: Field["type"],
-  options: { multiple?: boolean; key?: string; configuration?: object } = {}
-): Field {
+function field(type: Field["type"], options: { multiple?: boolean; key?: string; configuration?: object } = {}): Field {
   return {
     id: `fld_${options.key ?? type}`,
     key: options.key ?? type,
@@ -60,9 +50,7 @@ describe("a value read into the form and back is unchanged", () => {
   // show and save as the day before.
   it("shows a date-only value as its own day", () => {
     const shown = toFormValue(field("date"), "2026-12-05") as Date
-    expect([shown.getFullYear(), shown.getMonth(), shown.getDate()]).toEqual([
-      2026, 11, 5,
-    ])
+    expect([shown.getFullYear(), shown.getMonth(), shown.getDate()]).toEqual([2026, 11, 5])
   })
 })
 
@@ -82,12 +70,7 @@ describe("what the person types becomes the API's value", () => {
     ["no choice is no value", field("enum"), "", null],
     ["an empty list is no value", list("enum"), [], null],
     ["an unticked box is false", field("boolean"), false, false],
-    [
-      "a picked day, at local midnight",
-      field("date"),
-      new Date(2026, 11, 5),
-      "2026-12-05",
-    ],
+    ["a picked day, at local midnight", field("date"), new Date(2026, 11, 5), "2026-12-05"],
   ])("%s", (_, f, input, value) => {
     expect(fromFormValue(f, input)).toEqual({ value })
   })
@@ -96,12 +79,7 @@ describe("what the person types becomes the API's value", () => {
     ["a whole number", field("integer"), "1.5", "Enter a whole number"],
     ["a number", field("decimal"), "12,5", "Enter a number"],
     ["a number in a list", list("integer"), "1, x", "Enter a whole number"],
-    [
-      "a date in a list",
-      list("date"),
-      "2026-12-05, soon",
-      "Enter dates as 2026-12-05",
-    ],
+    ["a date in a list", list("date"), "2026-12-05, soon", "Enter dates as 2026-12-05"],
     ["JSON", field("json"), "{oops", "Enter valid JSON"],
   ])("refuses what isn't %s", (_, f, input, error) => {
     expect(fromFormValue(f, input)).toEqual({ error })
@@ -126,29 +104,20 @@ describe("placeholder", () => {
   const slug = { configuration: { format: "slug" } }
   it.each<[string, Field, string | undefined]>([
     ["a slug", field("text", slug), "hello-world"],
-    ["plain text", field("text"), undefined],
+    ["plain text, by its name", field("text"), "text"],
+    ["long text, by its name", field("long_text"), "long_text"],
     ["an integer", field("integer"), "42"],
-    [
-      "a decimal with a range",
-      field("decimal", { configuration: { min: 0, max: 5 } }),
-      "0 to 5",
-    ],
-    [
-      "an integer with a minimum",
-      field("integer", { configuration: { min: 1 } }),
-      "At least 1",
-    ],
-    [
-      "a list of slugs",
-      field("text", { ...slug, multiple: true }),
-      "hello-world, one per line",
-    ],
+    ["a decimal with a range", field("decimal", { configuration: { min: 0, max: 5 } }), "0 to 5"],
+    ["an integer with a minimum", field("integer", { configuration: { min: 1 } }), "At least 1"],
+    ["a list of slugs", field("text", { ...slug, multiple: true }), "hello-world, one per line"],
     ["a list of text", list("text"), "One per line"],
     ["a list of integers", list("integer"), "42, separated by commas"],
     ["a list of dates", list("date"), "2026-12-05, separated by commas"],
     ["a date, picked", field("date"), undefined],
     ["a relation", field("relation"), "Search records…"],
-    ["rich text", field("rich_text"), undefined],
+    ["rich text", field("rich_text"), "Markdown"],
+    ["JSON", field("json"), "JSON"],
+    ["a choice", field("enum"), undefined],
   ])("%s", (_, f, expected) => {
     expect(placeholder(f)).toBe(expected)
   })
@@ -169,9 +138,9 @@ describe("writtenData", () => {
   }
 
   it("writes only the fields an edit changed, and null for one cleared", () => {
-    expect(
-      writtenData(fields, { ...original, title: "New", price: "" }, original)
-    ).toEqual({ data: { title: "New", price: null } })
+    expect(writtenData(fields, { ...original, title: "New", price: "" }, original)).toEqual({
+      data: { title: "New", price: null },
+    })
   })
 
   it("writes a new record's values, booleans as shown, and leaves out empty ones", () => {
@@ -186,8 +155,8 @@ describe("writtenData", () => {
   })
 
   it("says what's wrong with each field instead of writing", () => {
-    expect(
-      writtenData(fields, { ...original, price: "ten" }, original)
-    ).toEqual({ errors: { price: "Enter a whole number" } })
+    expect(writtenData(fields, { ...original, price: "ten" }, original)).toEqual({
+      errors: { price: "Enter a whole number" },
+    })
   })
 })
