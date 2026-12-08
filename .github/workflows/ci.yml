@@ -27,12 +27,9 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      # Raycast's ESLint and Prettier. Not `npm run lint` (ray lint): it looks
-      # the manifest's owner up on the store, which knows the organization only
-      # to its members until its first extension is out. It runs locally
-      # before a release.
-      - run: npx eslint .
-      - run: npx prettier --check .
+      # Raycast's own checks, as the Store's review runs them: the manifest
+      # (its author and owner against the Store), icons, ESLint and Prettier.
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
