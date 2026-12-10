@@ -1,5 +1,9 @@
 # Nohead Changelog
 
+## [Record view loads cleanly] - {PR_MERGE_DATE}
+
+- Opening a record shows its title, then its text and fields together once they load, rather than plain text and IDs that change a moment later.
+
 ## [Initial Version] - 2026-12-08
 
 - Sign in with your Nohead account, choosing the projects Raycast may use.
