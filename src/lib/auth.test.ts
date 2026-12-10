@@ -50,20 +50,28 @@ function answer(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
 }
 
-const fresh = () => ({ accessToken: "old", refreshToken: "refresh", expiresIn: 3600, updatedAt: new Date() })
+// The tests' own clock.
+const NOW = new Date("2026-06-01T12:00:00Z")
+const fresh = () => ({ accessToken: "old", refreshToken: "refresh", expiresIn: 3600, updatedAt: NOW })
 const expiring = () => ({
   accessToken: "old",
   refreshToken: "refresh",
   expiresIn: 3600,
-  updatedAt: new Date(Date.now() - 3600_000),
+  updatedAt: new Date(NOW.getTime() - 3600_000),
 })
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] })
+  vi.setSystemTime(NOW)
+  oauth.saved = undefined
   fetchMock.mockReset()
   oauth.authorize.mockReset().mockResolvedValue({ authorizationCode: "code" })
   vi.stubGlobal("fetch", fetchMock)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe("accessToken", () => {
   it("returns a token that isn't expiring without a request", async () => {
@@ -83,6 +91,8 @@ describe("accessToken", () => {
 
   it.each([
     ["a refused grant", 400, { error: "invalid_grant" }, false],
+    ["a refused client", 401, { error: "invalid_client" }, false],
+    ["a 400 without an OAuth error", 400, null, true],
     ["an outage", 503, null, true],
     ["a rate limit", 429, { error: "slow_down" }, true],
   ])("on %s, throws, keeping the tokens unless refused", async (_, status, body, kept) => {
