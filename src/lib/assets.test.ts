@@ -1,6 +1,15 @@
 import type { Asset } from "@nohead/sdk"
 import { describe, expect, it } from "vitest"
-import { accepts, assetMarkdown, formatBytes, previewMarkdown, resizedUrl, resizeWidths, thumbnailUrl } from "./assets"
+import {
+  accepts,
+  assetMarkdown,
+  choosable,
+  formatBytes,
+  previewMarkdown,
+  resizedUrl,
+  resizeWidths,
+  thumbnailUrl,
+} from "./assets"
 
 function asset(overrides: Partial<Asset>): Asset {
   return {
@@ -109,5 +118,17 @@ describe("accepts", () => {
     [["image/png", "video/*"], "video/webm", true],
   ])("%j takes %s: %s", (types, contentType, expected) => {
     expect(accepts(types, contentType)).toBe(expected)
+  })
+})
+
+describe("choosable", () => {
+  it.each<[string, Partial<Asset>, string[] | undefined, boolean]>([
+    ["an uploaded image, for any file", {}, undefined, true],
+    ["an uploaded image, for images", {}, ["image/*"], true],
+    ["an uploaded image, for PDFs", {}, ["application/pdf"], false],
+    ["a pending upload", { status: "pending" }, ["image/*"], false],
+    ["a failed upload", { status: "failed" }, undefined, false],
+  ])("%s", (_, overrides, types, expected) => {
+    expect(choosable(asset(overrides), types)).toBe(expected)
   })
 })

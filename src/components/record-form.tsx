@@ -9,7 +9,7 @@ import {
 import { Action, ActionPanel, Form, Icon, open, showToast, Toast, useNavigation, type Image } from "@raycast/api"
 import { useCachedPromise, usePromise } from "@raycast/utils"
 import { useRef, useState } from "react"
-import { accepts } from "../lib/assets"
+import { choosable } from "../lib/assets"
 import { may } from "../lib/auth"
 import { showFailure } from "../lib/data"
 import { coverField, liveFields, recordTitle } from "../lib/fields"
@@ -208,9 +208,9 @@ const pickable = (fields: Field[]) => liveFields(fields).filter((f) => f.type ==
 
 /**
  * What relation and asset fields offer: the newest records of the
- * collection a relation points at, and the newest assets an asset field
- * takes, and before them what the field already holds that isn't among
- * those.
+ * collection a relation points at, and the newest uploaded assets of the
+ * types an asset field takes, and before them what the field already holds
+ * that isn't among those.
  */
 function useChoices(props: FormProps, values: Record<string, FormValue>) {
   const { project, collection, collections } = props
@@ -229,9 +229,18 @@ function useChoices(props: FormProps, values: Record<string, FormValue>) {
       const targets = [...new Set(fields.map((f) => targetOf(f)).filter((c) => c !== undefined))]
       // Each record with its cover, as the lists show it.
       const expandOf = (target: Collection) => [coverField(target.fields)?.key ?? []].flat()
+      // The types an asset field takes, as the API filters by them: any, when none.
+      const typesOf = (field: Field) => (field.type === "asset" && field.configuration.accepted_types) || []
+      const typeLists = [...new Set(fields.filter((f) => f.type === "asset").map((f) => typesOf(f).join(",")))]
       // Each list once, however many fields offer it.
       const [assets, newest] = await Promise.all([
-        fields.some((f) => f.type === "asset") ? client.assets.list({ limit: CHOICES }).then((page) => page.data) : [],
+        Promise.all(
+          typeLists.map((types) =>
+            client.assets
+              .list({ limit: CHOICES, content_type: types ? types.split(",") : undefined })
+              .then((page) => [types, page.data] as const)
+          )
+        ).then((pages) => new Map(pages)),
         Promise.all(
           targets.map((target) =>
             client.records
@@ -249,7 +258,8 @@ function useChoices(props: FormProps, values: Record<string, FormValue>) {
         fields.map(async (field) => {
           const ids = held[field.key] ?? []
           if (field.type === "asset") {
-            const offered = assets.filter((a) => accepts(field.configuration.accepted_types, a.content_type))
+            const types = typesOf(field)
+            const offered = (assets.get(types.join(",")) ?? []).filter((a) => choosable(a, types))
             const extra = await Promise.all(
               ids.filter((id) => !offered.some((a) => a.id === id)).map((id) => client.assets.get(id).catch(() => null))
             )

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { accessToken, authorize } from "./auth"
+import { accessToken, apiFetch, authorize } from "./auth"
 
 interface Saved {
   accessToken: string
@@ -90,15 +90,21 @@ describe("accessToken", () => {
   })
 
   it.each([
-    ["a refused grant", 400, { error: "invalid_grant" }, false],
-    ["a refused client", 401, { error: "invalid_client" }, false],
-    ["a 400 without an OAuth error", 400, null, true],
-    ["an outage", 503, null, true],
-    ["a rate limit", 429, { error: "slow_down" }, true],
-  ])("on %s, throws, keeping the tokens unless refused", async (_, status, body, kept) => {
+    [
+      "a refused grant",
+      400,
+      { error: "invalid_grant", error_description: "The provided authorization grant is invalid" },
+      false,
+      /open the command again to sign in/,
+    ],
+    ["a refused client", 401, { error: "invalid_client" }, false, "(401)"],
+    ["a 400 without an OAuth error", 400, null, true, "(400)"],
+    ["an outage", 503, null, true, "(503)"],
+    ["a rate limit", 429, { error: "slow_down" }, true, "(429)"],
+  ])("on %s, throws, keeping the tokens unless refused", async (_, status, body, kept, message) => {
     oauth.saved = expiring()
     fetchMock.mockResolvedValue(answer(status, body))
-    await expect(accessToken()).rejects.toThrow()
+    await expect(accessToken()).rejects.toThrow(message)
     expect(oauth.saved !== undefined).toBe(kept)
   })
 })
@@ -116,5 +122,22 @@ describe("authorize", () => {
     if (browser) await expect(result).resolves.toBe("signed-in")
     else await expect(result).rejects.toThrow()
     expect(oauth.authorize).toHaveBeenCalledTimes(browser ? 1 : 0)
+  })
+})
+
+describe("apiFetch", () => {
+  const request = (token: string) =>
+    apiFetch("https://api.test/v1/me", { headers: { Authorization: `Bearer ${token}` } })
+
+  it.each([
+    ["a 401 for the saved token", 401, "old", false],
+    ["a 401 for a token a refresh replaced", 401, "older", true],
+    ["a 403", 403, "old", true],
+    ["a success", 200, "old", true],
+  ])("after %s, keeps the tokens only if they may still work", async (_, status, token, kept) => {
+    oauth.saved = fresh()
+    fetchMock.mockResolvedValue(answer(status, {}))
+    await expect(request(token)).resolves.toHaveProperty("status", status)
+    expect(oauth.saved !== undefined).toBe(kept)
   })
 })

@@ -1,5 +1,5 @@
 import { Nohead, NotFoundError, type Organization, type Project, type RecordSchedule } from "@nohead/sdk"
-import { accessToken } from "./auth"
+import { accessToken, apiFetch } from "./auth"
 import { API, CLIENT } from "./api"
 import { webOrigin } from "./urls"
 
@@ -13,6 +13,8 @@ export type { Organization, Project }
 export function nohead(projectId?: string): Nohead {
   return new Nohead({
     apiKey: accessToken,
+    // A revoked connection's token signs Raycast out.
+    fetch: apiFetch,
     baseUrl: API,
     projectId,
     headers: { "Nohead-Client": CLIENT },
