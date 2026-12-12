@@ -1,5 +1,5 @@
-import { nohead } from "../lib/nohead"
-import { collectionsOf, recordSummary, signIn } from "../lib/tools"
+import { listCollections, nohead } from "../lib/nohead"
+import { recordSummary, signIn } from "../lib/tools"
 import { shortData } from "../lib/tool-values"
 
 type Input = {
@@ -36,7 +36,7 @@ export default async function tool(input: Input) {
             ...params,
             sort: "-updated_at",
           }),
-    collectionsOf(input.projectId),
+    listCollections(input.projectId),
   ])
   const byId = new Map(collections.map((c) => [c.id, c]))
   return {

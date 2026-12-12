@@ -15,14 +15,20 @@ const records = vi.hoisted(() => ({
 }))
 
 vi.mock("@raycast/api", () => ({ Action: { Style: {} } }))
-vi.mock("../lib/nohead", () => ({ nohead: () => ({ records }) }))
-vi.mock("../lib/tools", () => ({
-  projectAllowing: async () => undefined,
-  collectionsOf: async () => {
+// Signed in, with a role that allows every change.
+vi.mock("../lib/auth", () => ({
+  authorize: async () => "token",
+  may: () => true,
+  rememberRoles: () => undefined,
+  signInAllows: () => true,
+}))
+vi.mock("../lib/nohead", () => ({
+  nohead: () => ({ records }),
+  listProjects: async () => [{ id: "prj_1", organization_id: "org_1" }],
+  listOrganizations: async () => [],
+  listCollections: async () => {
     throw new Error("The collections didn't load")
   },
-  recordSummary: () => ({}),
-  recordToConfirm: async () => ({}),
 }))
 
 const record = { projectId: "prj_1", recordId: "rec_1" }
@@ -45,7 +51,7 @@ describe("a write tool whose collections don't load", () => {
     ["unpublish-record", () => unpublishRecord(record)],
     ["delete-record", () => deleteRecord(record)],
   ])("%s fails before changing anything", async (_, run) => {
-    await expect(run()).rejects.toThrow()
+    await expect(run()).rejects.toThrow("The collections didn't load")
     for (const write of Object.values(records)) expect(write).not.toHaveBeenCalled()
   })
 })
