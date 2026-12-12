@@ -53,19 +53,24 @@ describe("initialTimes", () => {
   const later = "2026-12-20T18:00:00.000Z"
 
   it.each([
-    ["unpublished, nothing scheduled: publish at the next hour", null, false, { publishAt: eleven, unpublishAt: null }],
-    ["live, nothing scheduled: unpublish at the next hour", null, true, { publishAt: null, unpublishAt: eleven }],
+    [
+      "unpublished, nothing scheduled: publish at the next hour",
+      null,
+      false,
+      { publish_at: eleven, unpublish_at: null },
+    ],
+    ["live, nothing scheduled: unpublish at the next hour", null, true, { publish_at: null, unpublish_at: eleven }],
     [
       "unpublished, only an unpublish scheduled: no publish is suggested",
       { publish_at: null, unpublish_at: later },
       false,
-      { publishAt: null, unpublishAt: new Date(later) },
+      { publish_at: null, unpublish_at: new Date(later) },
     ],
     [
       "live, scheduled: the schedule as it is",
       { publish_at: null, unpublish_at: later },
       true,
-      { publishAt: null, unpublishAt: new Date(later) },
+      { publish_at: null, unpublish_at: new Date(later) },
     ],
   ])("%s", (_, schedule, published, expected) => {
     expect(initialTimes(schedule, published, now)).toEqual(expected)

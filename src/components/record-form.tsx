@@ -5,10 +5,11 @@ import {
   type Collection,
   type Field,
   type NoheadRecord,
+  type RecordData,
 } from "@nohead/sdk"
 import { Action, ActionPanel, Form, Icon, open, showToast, Toast, useNavigation, type Image } from "@raycast/api"
 import { useCachedPromise, usePromise } from "@raycast/utils"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { choosable } from "../lib/assets"
 import { may } from "../lib/auth"
 import { showFailure } from "../lib/data"
@@ -16,6 +17,7 @@ import { coverField, liveFields, recordTitle } from "../lib/fields"
 import { editable, placeholder, toFormValue, writtenData, type FormValue } from "../lib/form-values"
 import { nohead, type Project } from "../lib/nohead"
 import { picturesOf } from "../lib/preview"
+import { useBusy } from "../lib/use-busy"
 import { assetIcon } from "./assets"
 
 /** How many records or assets a relation or asset field offers to pick. */
@@ -75,20 +77,22 @@ function RecordFields(props: FormProps) {
     () => base.original ?? Object.fromEntries(fields.map((f) => [f.key, toFormValue(f, null)]))
   )
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [saving, setSaving] = useState(false)
-  const busy = useRef(false)
+  const [saving, once] = useBusy()
   const choices = useChoices(props, values)
   const canPublish = may("records:publish", project)
 
-  async function save(publish: boolean) {
-    if (busy.current) return
-    const current = base.record
-    const written = writtenData(fields, values, base.original)
-    if (written.errors) return setErrors(written.errors)
-    const changed = Object.keys(written.data).length > 0
-    if (current && !changed && !publish) return pop()
-    busy.current = true
-    setSaving(true)
+  // What's checked first isn't waited for: a value to fix, or nothing to save.
+  const save = (publish: boolean) =>
+    once(() => {
+      const current = base.record
+      const written = writtenData(fields, values, base.original)
+      if (written.errors) return void setErrors(written.errors)
+      const changed = Object.keys(written.data).length > 0
+      if (current && !changed && !publish) return void pop()
+      return write(current, written.data, changed, publish)
+    })
+
+  async function write(current: NoheadRecord | undefined, data: RecordData, changed: boolean, publish: boolean) {
     const verb = record ? "Saved" : "Created"
     const toast = await showToast({
       style: Toast.Style.Animated,
@@ -98,15 +102,11 @@ function RecordFields(props: FormProps) {
     let saved: NoheadRecord | undefined
     let step: "save" | "publish" = "save"
     try {
-      if (!current)
-        saved = await records.create(collection.id, {
-          data: written.data,
-          publish,
-        })
+      if (!current) saved = await records.create(collection.id, { data, publish })
       else {
         saved = current
         if (changed) {
-          saved = await records.update(current.id, { data: written.data }, { ifMatch: current.revision })
+          saved = await records.update(current.id, { data }, { ifMatch: current.revision })
           setBase({ record: saved, original: values })
         }
         if (publish) {
@@ -139,9 +139,6 @@ function RecordFields(props: FormProps) {
           new Error("Close the form and edit the record again to start from the latest.")
         )
       else await showFailure(current ? "Couldn’t save" : "Couldn’t create", error)
-    } finally {
-      busy.current = false
-      setSaving(false)
     }
   }
 
