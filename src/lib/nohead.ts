@@ -43,12 +43,15 @@ export function web(): string {
   return webOrigin(API)
 }
 
-/** A record's schedule, or null when it has none, which Nohead says with a 404. */
+/**
+ * A record's schedule, or null when it has none, which Nohead says with a
+ * 404 `not_scheduled`: a record that isn't there is a 404 too, and fails.
+ */
 export function scheduleOf(projectId: string, recordId: string): Promise<RecordSchedule | null> {
   return nohead(projectId)
     .records.getSchedule(recordId)
     .catch((error: unknown) => {
-      if (error instanceof NotFoundError) return null
+      if (error instanceof NotFoundError && error.details.some((d) => d.code === "not_scheduled")) return null
       throw error
     })
 }
