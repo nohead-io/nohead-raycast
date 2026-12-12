@@ -81,7 +81,7 @@ function RecordFields(props: FormProps) {
   const choices = useChoices(props, values)
   const canPublish = may("records:publish", project)
 
-  // What's checked first isn't waited for: a value to fix, or nothing to save.
+  // A value to fix, or nothing to save, returns at once: the form never shows as busy.
   const save = (publish: boolean) =>
     once(() => {
       const current = base.record
@@ -89,10 +89,11 @@ function RecordFields(props: FormProps) {
       if (written.errors) return void setErrors(written.errors)
       const changed = Object.keys(written.data).length > 0
       if (current && !changed && !publish) return void pop()
-      return write(current, written.data, changed, publish)
+      return write(current, written.data, publish)
     })
 
-  async function write(current: NoheadRecord | undefined, data: RecordData, changed: boolean, publish: boolean) {
+  async function write(current: NoheadRecord | undefined, data: RecordData, publish: boolean) {
+    const changed = Object.keys(data).length > 0
     const verb = record ? "Saved" : "Created"
     const toast = await showToast({
       style: Toast.Style.Animated,

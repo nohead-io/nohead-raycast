@@ -44,6 +44,6 @@ export default async function tool(input: Input) {
       ...recordSummary(record, byId.get(record.collection_id)),
       data: shortData(record.data),
     })),
-    more: page.meta.has_more,
+    more: page.hasNextPage(),
   }
 }
