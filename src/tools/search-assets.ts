@@ -28,5 +28,5 @@ export default async function tool(input: Input) {
     kind,
     limit: 20,
   })
-  return { assets: page.data.filter((a) => choosable(a)).map(assetSummary), more: page.meta.has_more }
+  return { assets: page.data.filter((a) => choosable(a)).map(assetSummary), more: page.hasNextPage() }
 }
