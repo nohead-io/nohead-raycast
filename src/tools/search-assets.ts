@@ -17,9 +17,10 @@ const KINDS: AssetKind[] = ["image", "video", "audio", "document", "other"]
 /**
  * Searches a project's images, videos and other files, newest first, up to
  * 20: `more` says there are others. An asset field takes an asset's `id`;
- * rich text shows an image or a video by its `url`, both as `![alt](url)`,
- * on a line of its own. Only uploaded ones: an upload still pending, or one
- * that failed, can't be used.
+ * rich text shows an image or an MP4, M4V, MOV or WebM video by its `url`,
+ * both as `![alt](url)`, on a line of its own, and links to any other file.
+ * Only uploaded ones: an upload still pending, or one that failed, can't be
+ * used.
  */
 export default async function tool(input: Input) {
   await signIn()

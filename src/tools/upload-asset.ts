@@ -37,8 +37,8 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
 /**
  * Uploads a file from this computer to a project's assets, such as one attached
  * to the chat. An asset field takes the returned `id`; rich text shows an
- * image or a video by its `url`, both as `![alt](url)`, on a line of its own.
- * Only when asked to.
+ * image or an MP4, M4V, MOV or WebM video by its `url`, both as `![alt](url)`,
+ * on a line of its own, and links to any other file. Only when asked to.
  */
 export default async function tool(input: Input) {
   const file = localFile(input.path)
