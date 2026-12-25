@@ -120,9 +120,12 @@ function plainText(text: string): string {
 
 /**
  * A code block fenced at the start of its line, or a video, which Nohead's
- * Markdown writes as an image on a line of its own.
+ * Markdown writes as an image on a line of its own. An indented fence starts
+ * none: in Nohead's Markdown it's a list item's, and can be the one that ends
+ * its code.
  */
-const FENCED_OR_VIDEO = /^(`{3,}|~{3,}).*\n[^]*?^\1.*$|^!\[(.*)\]\((https:\/\/media\.nohead\.io\/[^)\s]+)\)$/gm
+const FENCED_OR_VIDEO =
+  /^(?=~|`+[^`\n]*$)(([`~])\2{2,})[^]*?(?:^ {0,3}\1\2*[ \t]*$|(?![^]))|^!\[(.*)\]\((https:\/\/media\.nohead\.io\/[^)\s]+)\)$/gm
 
 /**
  * Rich text to read in Raycast, which can't play a video and would show a
@@ -130,7 +133,7 @@ const FENCED_OR_VIDEO = /^(`{3,}|~{3,}).*\n[^]*?^\1.*$|^!\[(.*)\]\((https:\/\/me
  * would take the video's place.
  */
 function linkVideos(markdown: string): string {
-  return markdown.replace(FENCED_OR_VIDEO, (block, _fence, alt?: string, url?: string) =>
+  return markdown.replace(FENCED_OR_VIDEO, (block, _fence, _mark, alt?: string, url?: string) =>
     url ? `[${alt || "Video"}](${url})` : block
   )
 }
