@@ -3,7 +3,7 @@
 ## [Videos in rich text] - {PR_MERGE_DATE}
 
 - A record's rich text shows its videos as links to play them.
-- Copy Markdown of a video (MP4, M4V, MOV or WebM) writes `![…](…)`, as for an image, so pasted in a rich text field in Nohead it shows the video. Other files still copy as links.
+- Copy Markdown of a video (MP4, M4V, MOV or WebM) writes `![…](…)`, as for an image: in a record form's rich text here, it becomes the video. Other files still copy as links.
 - @nohead knows that rich text shows videos, and can put one in a record.
 
 ## [Record view, asset pickers and sign-out] - 2026-12-13
