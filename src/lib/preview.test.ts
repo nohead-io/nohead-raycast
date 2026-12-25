@@ -67,6 +67,32 @@ describe("recordPreview", () => {
     expect(markdown).toBe("# Harbour\n\nOld\n\n---\n\nNew")
   })
 
+  const video = "https://media.nohead.io/0199/0199"
+  it.each([
+    [
+      "a video as a link",
+      `Before.\n\n![Planing \\[a\\] board (oak)](${video})`,
+      `Before.\n\n[Planing \\[a\\] board (oak)](${video})`,
+    ],
+    ["one without a description", `![](${video})`, `[Video](${video})`],
+    [
+      "an image as an image",
+      "![Quay](https://images.nohead.io/x/quay.jpg)",
+      "![Quay](https://images.nohead.io/x/quay.jpg)",
+    ],
+    [
+      "a video's Markdown in code as it is, and the video after it as a link",
+      `\`\`\`\`md\n\`\`\`\n![a](${video})\n\`\`\`\n\`\`\`\`\n\n    ![b](${video})\n\n![c](${video})`,
+      `\`\`\`\`md\n\`\`\`\n![a](${video})\n\`\`\`\n\`\`\`\`\n\n    ![b](${video})\n\n[c](${video})`,
+    ],
+  ])("shows in rich text %s", (_, body, shown) => {
+    const { markdown } = recordPreview([field("title", "text"), field("body", "rich_text")], {
+      id: "rec_1",
+      data: { title: "Harbour", body },
+    })
+    expect(markdown).toBe(`# Harbour\n\n${shown}`)
+  })
+
   it("shows long text as written, not as Markdown", () => {
     const { markdown } = recordPreview([field("title", "text"), field("summary", "long_text")], {
       id: "rec_1",

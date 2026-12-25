@@ -44,10 +44,20 @@ const pdf = asset({
   file_url: "https://files.nohead.io/x/menu.pdf",
 })
 
+const media = (content_type: string, overrides: Partial<Asset> = {}) =>
+  asset({ filename: "saw", content_type, media_url: "https://media.nohead.io/x/saw", ...overrides })
+
 describe("assetMarkdown", () => {
   it.each([
     [image, "![The old harbour](https://images.nohead.io/_/plain/x/harbour.jpg)"],
     [pdf, "[menu.pdf](https://files.nohead.io/x/menu.pdf)"],
+    [media("video/mp4", { alt: "Planing a board" }), "![Planing a board](https://media.nohead.io/x/saw)"],
+    [media("video/x-m4v"), "![saw](https://media.nohead.io/x/saw)"],
+    [media("video/quicktime"), "![saw](https://media.nohead.io/x/saw)"],
+    [media("video/webm"), "![saw](https://media.nohead.io/x/saw)"],
+    // Not ones that rich text shows.
+    [media("video/3gpp"), "[saw](https://media.nohead.io/x/saw)"],
+    [media("audio/mpeg"), "[saw](https://media.nohead.io/x/saw)"],
     [asset({}), null],
   ])("%#", (a, markdown) => {
     expect(assetMarkdown(a)).toBe(markdown)

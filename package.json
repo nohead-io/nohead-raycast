@@ -88,7 +88,7 @@
     {
       "name": "search-assets",
       "title": "Search Assets",
-      "description": "Searches a project's images and files, for asset fields and rich text."
+      "description": "Searches a project's images, videos and files, for asset fields and rich text."
     },
     {
       "name": "upload-asset",
