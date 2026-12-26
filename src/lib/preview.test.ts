@@ -67,6 +67,57 @@ describe("recordPreview", () => {
     expect(markdown).toBe("# Harbour\n\nOld\n\n---\n\nNew")
   })
 
+  const video = "https://media.nohead.io/0199/0199"
+  it.each([
+    [
+      "a video as a link",
+      `Before.\n\n![Planing \\[a\\] board (oak)](${video})`,
+      `Before.\n\n[Planing \\[a\\] board (oak)](${video})`,
+    ],
+    ["one without a description", `![](${video})`, `[Video](${video})`],
+    [
+      "an image as an image",
+      "![Quay](https://images.nohead.io/x/quay.jpg)",
+      "![Quay](https://images.nohead.io/x/quay.jpg)",
+    ],
+    [
+      "a video's Markdown in code as it is, and the video after it as a link",
+      `\`\`\`\`md\n\`\`\`\n![a](${video})\n\`\`\`\n\`\`\`\`\n\n    ![b](${video})\n\n![c](${video})`,
+      `\`\`\`\`md\n\`\`\`\n![a](${video})\n\`\`\`\n\`\`\`\`\n\n    ![b](${video})\n\n[c](${video})`,
+    ],
+    [
+      "a video after a line that starts with inline code as a link",
+      `\`\`\`a \`\` b\`\`\` is code.\n\n![c](${video})\n\n\`\`\`\nd\n\`\`\``,
+      `\`\`\`a \`\` b\`\`\` is code.\n\n[c](${video})\n\n\`\`\`\nd\n\`\`\``,
+    ],
+    [
+      "code to a fence with nothing after it",
+      `\`\`\`\n\`\`\`js\n![a](${video})\n\`\`\`\n\n![b](${video})`,
+      `\`\`\`\n\`\`\`js\n![a](${video})\n\`\`\`\n\n[b](${video})`,
+    ],
+    [
+      "code to an indented fence",
+      `\`\`\`\n![a](${video})\n   \`\`\`\n\n![b](${video})`,
+      `\`\`\`\n![a](${video})\n   \`\`\`\n\n[b](${video})`,
+    ],
+    [
+      "code to the end without a fence as long as its first",
+      `\`\`\`\`\n\`\`\`\n![a](${video})`,
+      `\`\`\`\`\n\`\`\`\n![a](${video})`,
+    ],
+    [
+      "a video after a list item that starts with code as a link",
+      `- \`\`\`\n  a\n  \`\`\`\n\n![b](${video})`,
+      `- \`\`\`\n  a\n  \`\`\`\n\n[b](${video})`,
+    ],
+  ])("shows in rich text %s", (_, body, shown) => {
+    const { markdown } = recordPreview([field("title", "text"), field("body", "rich_text")], {
+      id: "rec_1",
+      data: { title: "Harbour", body },
+    })
+    expect(markdown).toBe(`# Harbour\n\n${shown}`)
+  })
+
   it("shows long text as written, not as Markdown", () => {
     const { markdown } = recordPreview([field("title", "text"), field("summary", "long_text")], {
       id: "rec_1",
