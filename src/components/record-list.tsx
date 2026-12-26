@@ -1,9 +1,9 @@
-import type { Collection, NoheadRecord, ScheduledChange } from "@nohead/sdk"
+import type { Collection, NoheadRecord } from "@nohead/sdk"
 import { ActionPanel, Color, Icon, List } from "@raycast/api"
 import { useCachedPromise, useCachedState } from "@raycast/utils"
 import { useMemo, useRef, useState } from "react"
 import { coverField, liveFields, recordTitle } from "../lib/fields"
-import { nohead, type Project } from "../lib/nohead"
+import { nohead, pageOf, type Project } from "../lib/nohead"
 import { scheduleSummary, schedulesOf, type Schedule } from "../lib/schedule"
 import { expandable, fieldLabel, namesOf, picturesOf } from "../lib/preview"
 import { assetIcon } from "./assets"
@@ -40,22 +40,9 @@ export function useRecords(
         const page = !collectionId
           ? await client.search(q, params, request)
           : q
-            ? await client.records.search(
-                collectionId,
-                q,
-                { ...params, expand },
-                request
-              )
-            : await client.records.list(
-                collectionId,
-                { ...params, expand, sort: "-updated_at" },
-                request
-              )
-        return {
-          data: page.data,
-          hasMore: page.meta.has_more,
-          cursor: page.meta.next_cursor ?? undefined,
-        }
+            ? await client.records.search(collectionId, q, { ...params, expand }, request)
+            : await client.records.list(collectionId, { ...params, expand, sort: "-updated_at" }, request)
+        return pageOf(page)
       },
     [projectId, query.trim(), collection?.id ?? "", collection?.expand ?? []],
     { execute, keepPreviousData: true, abortable }
@@ -68,14 +55,8 @@ export function useRecords(
  */
 function useSchedules(projectId: string, collectionId: string) {
   const { data: changes = [], revalidate } = useCachedPromise(
-    async (projectId: string, collectionId: string) => {
-      const all: ScheduledChange[] = []
-      const pages = nohead(projectId).records.scheduledChanges(collectionId, {
-        limit: 100,
-      })
-      for await (const change of pages) all.push(change)
-      return all
-    },
+    (projectId: string, collectionId: string) =>
+      Array.fromAsync(nohead(projectId).records.scheduledChanges(collectionId, { limit: 100 })),
     [projectId, collectionId],
     // The records show without their schedules if these fail.
     { onError: () => {} }
@@ -118,10 +99,7 @@ export function CollectionRecords(props: {
         : [coverField(collection.fields)?.key ?? []].flat(),
     },
   })
-  const { schedules, revalidate: reloadSchedules } = useSchedules(
-    projectId,
-    collection.id
-  )
+  const { schedules, revalidate: reloadSchedules } = useSchedules(projectId, collection.id)
 
   return (
     <List
@@ -202,9 +180,7 @@ export function RecordItem(props: {
           ? undefined
           : [
               // Before the status, so the badges and dates line up.
-              ...(scheduled
-                ? [{ icon: Icon.Calendar, tooltip: scheduled }]
-                : []),
+              ...(scheduled ? [{ icon: Icon.Calendar, tooltip: scheduled }] : []),
               record.published_at
                 ? { tag: { value: "Published", color: Color.Green } }
                 : { tag: { value: "Unpublished", color: Color.SecondaryText } },
@@ -246,9 +222,7 @@ function RecordDetail(props: {
   const { record } = props
   const names = namesOf(record, props.collections)
   // Every field, each a line at most, as the panel is narrow.
-  const labels = liveFields(props.collection?.fields ?? []).map((field) =>
-    fieldLabel(field, record, names, 200)
-  )
+  const labels = liveFields(props.collection?.fields ?? []).map((field) => fieldLabel(field, record, names, 200))
   return (
     <List.Item.Detail
       metadata={
@@ -256,11 +230,7 @@ function RecordDetail(props: {
           record={record}
           labels={labels}
           scheduled={props.scheduled}
-          collection={
-            props.showCollection
-              ? (props.collection?.name ?? record.collection_id)
-              : undefined
-          }
+          collection={props.showCollection ? (props.collection?.name ?? record.collection_id) : undefined}
         />
       }
     />

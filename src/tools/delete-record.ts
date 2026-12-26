@@ -1,12 +1,5 @@
 import { Action, type Tool } from "@raycast/api"
-import { nohead } from "../lib/nohead"
-import {
-  collectionsOf,
-  projectAllowing,
-  recordSummary,
-  recordToConfirm,
-} from "../lib/tools"
-import { explain } from "../lib/tool-values"
+import { changeRecord, recordToConfirm } from "../lib/tools"
 
 type Input = {
   /** The project's ID, from get-projects. */
@@ -16,11 +9,9 @@ type Input = {
 }
 
 export const confirmation: Tool.Confirmation<Input> = async (input) => {
-  const { record, collection, title } = await recordToConfirm(
-    input.projectId,
-    input.recordId,
-    { allowing: ["records:write"] }
-  )
+  const { record, collection, title } = await recordToConfirm(input.projectId, input.recordId, {
+    allowing: ["records:write"],
+  })
   return {
     style: Action.Style.Destructive,
     message: record.published_at
@@ -31,9 +22,7 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
     info: [
       { name: "Record", value: title },
       { name: "Collection", value: collection?.name },
-      ...(record.published_at
-        ? [{ name: "Published", value: "Yes: it goes offline" }]
-        : []),
+      ...(record.published_at ? [{ name: "Published", value: "Yes: it goes offline" }] : []),
       { name: "Restore", value: "Within 30 days" },
     ],
   }
@@ -44,20 +33,13 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
  * until `purge_after`, when it can be restored in Nohead. Only when asked to.
  */
 export default async function tool(input: Input) {
-  await projectAllowing(input.projectId, ["records:write"])
-  try {
-    const record = await nohead(input.projectId).records.delete(input.recordId)
-    const collections = await collectionsOf(input.projectId)
-    return {
-      ...recordSummary(
-        record,
-        collections.find((c) => c.id === record.collection_id)
-      ),
-      published: false,
-      deleted_at: record.deleted_at,
-      purge_after: record.purge_after,
-    }
-  } catch (error) {
-    throw explain(error)
+  const { record, summary } = await changeRecord(input.projectId, ["records:write"], (records) =>
+    records.delete(input.recordId)
+  )
+  return {
+    ...summary,
+    published: false,
+    deleted_at: record.deleted_at,
+    purge_after: record.purge_after,
   }
 }

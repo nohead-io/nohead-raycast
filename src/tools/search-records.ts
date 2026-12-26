@@ -1,5 +1,5 @@
-import { nohead } from "../lib/nohead"
-import { collectionsOf, recordSummary, signIn } from "../lib/tools"
+import { listCollections, nohead } from "../lib/nohead"
+import { recordSummary, signIn } from "../lib/tools"
 import { shortData } from "../lib/tool-values"
 
 type Input = {
@@ -24,8 +24,7 @@ const LIMIT = 20
 export default async function tool(input: Input) {
   await signIn()
   const query = input.query?.trim()
-  if (!query && !input.collectionId)
-    throw new Error("Give a query, a collectionId, or both.")
+  if (!query && !input.collectionId) throw new Error("Give a query, a collectionId, or both.")
   const client = nohead(input.projectId)
   const params = { limit: LIMIT, rich_text: "text" as const }
   const [page, collections] = await Promise.all([
@@ -37,7 +36,7 @@ export default async function tool(input: Input) {
             ...params,
             sort: "-updated_at",
           }),
-    collectionsOf(input.projectId),
+    listCollections(input.projectId),
   ])
   const byId = new Map(collections.map((c) => [c.id, c]))
   return {
@@ -45,6 +44,6 @@ export default async function tool(input: Input) {
       ...recordSummary(record, byId.get(record.collection_id)),
       data: shortData(record.data),
     })),
-    more: page.meta.has_more,
+    more: page.hasNextPage(),
   }
 }
