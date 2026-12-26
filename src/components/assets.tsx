@@ -13,7 +13,7 @@ import {
   useNavigation,
 } from "@raycast/api"
 import { createDeeplink, useCachedPromise, useCachedState, useForm } from "@raycast/utils"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { QuicklinkContext } from "./quicklink"
 import { Failure } from "./problem"
 import { SignOutAction } from "./sign-out-action"
@@ -21,6 +21,8 @@ import { UploadForm } from "./upload-form"
 import {
   assetMarkdown,
   assetUrl,
+  awaitsPreview,
+  dimensions,
   formatBytes,
   previewMarkdown,
   resizeWidths,
@@ -81,6 +83,15 @@ export function Assets(props: {
     [projectId, query, kind],
     { keepPreviousData: true, abortable }
   )
+
+  // A new video's preview comes a few seconds after its upload: load again
+  // until it's there. Not once the grid has scrolled past its first page,
+  // which loading again goes back to, nor after a failure.
+  useEffect(() => {
+    if (isLoading || error || assets.length > LIMIT || !awaitsPreview(assets)) return
+    const timer = setTimeout(revalidate, 3000)
+    return () => clearTimeout(timer)
+  }, [assets, isLoading, error, revalidate])
 
   return (
     <Grid
@@ -162,6 +173,7 @@ function AssetPreview(props: AssetProps) {
   const { pop } = useNavigation()
   const [asset, setAsset] = useState(props.asset)
   const url = assetUrl(asset)
+  const size = dimensions(asset)
   return (
     <Detail
       navigationTitle={asset.filename}
@@ -170,9 +182,7 @@ function AssetPreview(props: AssetProps) {
         <Detail.Metadata>
           <Detail.Metadata.Label title="Type" text={asset.content_type} />
           <Detail.Metadata.Label title="Size" text={formatBytes(asset.byte_size)} />
-          {asset.width && asset.height ? (
-            <Detail.Metadata.Label title="Dimensions" text={`${asset.width} × ${asset.height} px`} />
-          ) : null}
+          {size && <Detail.Metadata.Label title="Dimensions" text={`${size.width} × ${size.height} px`} />}
           <Detail.Metadata.Label title="Alt Text" text={asset.alt || "None"} />
           <Detail.Metadata.Label title="Uploaded" text={dateTime(asset.uploaded_at ?? asset.created_at)} />
           {url && <Detail.Metadata.Link title="URL" text="Open" target={url} />}
