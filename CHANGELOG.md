@@ -1,5 +1,11 @@
 # Nohead Changelog
 
+## [Video previews] - {PR_MERGE_DATE}
+
+- A video's preview shows a frame of it at up to 1600 pixels wide, as an image's does, and its thumbnail is a square crop.
+- The asset grid shows a new video's picture a few seconds after its upload, without a refresh.
+- A video's dimensions are left out where Nohead only knows those of its scaled-down picture.
+
 ## [Videos in rich text] - {PR_MERGE_DATE}
 
 - A record's rich text shows its videos as links to play them.
