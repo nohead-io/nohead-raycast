@@ -1,10 +1,14 @@
 import type { Asset } from "@nohead/sdk"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   accepts,
   assetMarkdown,
+  assetSize,
+  awaitsPreview,
   choosable,
+  dimensions,
   formatBytes,
+  formatLength,
   previewMarkdown,
   resizedUrl,
   resizeWidths,
@@ -29,6 +33,7 @@ function asset(overrides: Partial<Asset>): Asset {
     preview_url: null,
     file_url: null,
     media_url: null,
+    poster_url: null,
     ...overrides,
   } as Asset
 }
@@ -46,6 +51,10 @@ const pdf = asset({
 
 const media = (content_type: string, overrides: Partial<Asset> = {}) =>
   asset({ filename: "saw", content_type, media_url: "https://media.nohead.io/x/saw", ...overrides })
+const video = media("video/mp4", {
+  poster_url: "https://images.nohead.io/plain/x/posters/saw",
+  preview_url: "https://images.nohead.io/pr:preview/plain/x/posters/saw",
+})
 
 describe("assetMarkdown", () => {
   it.each([
@@ -75,6 +84,13 @@ describe("previewMarkdown", () => {
       "![menu.pdf](https://images.nohead.io/_/p/menu.jpg)",
     ],
     [pdf, "# menu.pdf"],
+    // A video's poster, never past its own width, once it has one.
+    [
+      asset({ ...video, width: 1920, height: 1080 }),
+      "![saw](https://images.nohead.io/rs:fit:1600:0/plain/x/posters/saw@webp)",
+    ],
+    [video, "![saw](https://images.nohead.io/rs:fit:1000:0/plain/x/posters/saw@webp)"],
+    [media("video/mp4"), "# saw"],
   ])("%#", (a, markdown) => {
     expect(previewMarkdown(a)).toBe(markdown)
   })
@@ -98,6 +114,7 @@ it.each([
 
 it.each([
   ["a square of an image", image, "https://images.nohead.io/_/rs:fill:64:64/g:sm/plain/x/harbour.jpg@webp"],
+  ["a square of a video's poster", video, "https://images.nohead.io/rs:fill:64:64/g:sm/plain/x/posters/saw@webp"],
   [
     "the preview of another file",
     asset({ ...pdf, preview_url: "https://images.nohead.io/_/p/menu.jpg" }),
@@ -109,11 +126,54 @@ it.each([
 })
 
 it.each([
+  ["an image's", asset({ width: 3000, height: 2000 }), { width: 3000, height: 2000 }],
+  ["a video's", media("video/mp4", { width: 1080, height: 1920 }), { width: 1080, height: 1920 }],
+  ["none for a video as large as a poster gets", media("video/mp4", { width: 2000, height: 1125 }), null],
+  ["none for a tall one", media("video/mp4", { width: 1125, height: 2000 }), null],
+  ["none for a file", pdf, null],
+])("dimensions are %s", (_, a, size) => {
+  expect(dimensions(a)).toEqual(size)
+})
+
+describe("awaitsPreview", () => {
+  afterEach(() => vi.useRealTimers())
+
+  const uploaded_at = "2026-10-28T10:00:00Z"
+  it.each<[string, Asset, boolean]>([
+    ["a new video without its preview", media("video/mp4", { uploaded_at }), true],
+    ["one that has it", asset({ ...video, uploaded_at }), false],
+    ["one that never got it", media("video/mp4", { uploaded_at: "2026-10-28T09:59:00Z" }), false],
+    ["one from a clock hours ahead", media("video/mp4", { uploaded_at: "2026-10-28T13:00:00Z" }), false],
+    ["a video that isn't served", media("video/mp4", { uploaded_at, media_url: null }), false],
+    ["other files", media("audio/mpeg", { uploaded_at }), false],
+  ])("%s", (_, a, awaited) => {
+    vi.useFakeTimers({ now: new Date("2026-10-28T10:00:30Z") })
+    expect(awaitsPreview([image, a])).toBe(awaited)
+  })
+})
+
+it.each([
   [512, "512 B"],
   [2048, "2.0 KB"],
   [15 * 1024 * 1024, "15 MB"],
 ])("formatBytes(%i) is %s", (bytes, text) => {
   expect(formatBytes(bytes)).toBe(text)
+})
+
+it.each([
+  [82_300, "1:22"],
+  [59_600, "1:00"],
+  [3_723_000, "1:02:03"],
+  [1, "0:01"],
+])("formatLength(%i) is %s", (ms, text) => {
+  expect(formatLength(ms)).toBe(text)
+})
+
+it.each([
+  ["a video's size and length", asset({ ...video, byte_size: 9_542_042, duration_ms: 64_000 }), "9.1 MB · 1:04"],
+  ["a file's size", asset({ byte_size: 2048, duration_ms: null }), "2.0 KB"],
+])("assetSize is %s", (_, a, text) => {
+  expect(assetSize(a)).toBe(text)
 })
 
 describe("accepts", () => {

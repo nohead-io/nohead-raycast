@@ -118,6 +118,39 @@ describe("recordPreview", () => {
     expect(markdown).toBe(`# Harbour\n\n${shown}`)
   })
 
+  const poster_url = "https://images.nohead.io/plain/x/posters/saw"
+  const shownPoster = "https://images.nohead.io/rs:fit:1600:0/plain/x/posters/saw@webp"
+  const film = { id: "ast_9", filename: "saw.mp4", media_url: video, poster_url, duration_ms: 64_000 }
+  it.each([
+    [
+      "by its poster, over a link to play it",
+      film,
+      `![Planing \\[a\\] board](${shownPoster})\n\n[Play video (1:04)](${video})`,
+    ],
+    [
+      "without a length it hasn't",
+      { ...film, duration_ms: null },
+      `![Planing \\[a\\] board](${shownPoster})\n\n[Play video](${video})`,
+    ],
+    [
+      "as a link with its length, too long for a poster",
+      { ...film, poster_url: null, duration_ms: 3_723_000 },
+      `[Planing \\[a\\] board (1:02:03)](${video})`,
+    ],
+    [
+      "as a link when only others are embedded",
+      { ...film, media_url: `${video}9` },
+      `[Planing \\[a\\] board](${video})`,
+    ],
+  ])("shows a video in rich text %s", (_, asset, shown) => {
+    const { markdown } = recordPreview([field("title", "text"), field("body", "rich_text")], {
+      id: "rec_1",
+      data: { title: "Harbour", body: `Before.\n\n![Planing \\[a\\] board](${video})\n\nAfter.` },
+      expanded: { body: [{ id: "ast_1", filename: "quay.jpg", media_url: null }, asset] },
+    })
+    expect(markdown).toBe(`# Harbour\n\nBefore.\n\n${shown}\n\nAfter.`)
+  })
+
   it("shows long text as written, not as Markdown", () => {
     const { markdown } = recordPreview([field("title", "text"), field("summary", "long_text")], {
       id: "rec_1",
@@ -329,6 +362,15 @@ describe("pictures", () => {
     ],
   ])("expandable %s", (_, fields, keys) => {
     expect(expandable(fields, [people])).toEqual(keys)
+  })
+
+  const body = field("body", "rich_text")
+  it.each([
+    ["before related records' covers", [body, ...relations(4)], ["rel0", "rel1", "rel2", "rel3", "body"]],
+    ["with room left for one", [body, author, field("photo", "asset")], ["photo", "author.portrait", "body"]],
+    ["not in place of a field that points at something", [body, ...relations(5)], relations(5).map((f) => f.key)],
+  ])("expandable adds rich text to read, %s", (_, fields, keys) => {
+    expect(expandable(fields, [people], { richText: true })).toEqual(keys)
   })
 })
 
