@@ -1,5 +1,9 @@
 # Nohead Changelog
 
+## [Only uploaded assets] - {PR_MERGE_DATE}
+
+- Assets shows uploaded files only, no longer uploads that are unfinished or failed.
+
 ## [Video previews] - {PR_MERGE_DATE}
 
 - A video's preview shows a frame of it at up to 1600 pixels wide, as an image's does, and its thumbnail is a square crop.

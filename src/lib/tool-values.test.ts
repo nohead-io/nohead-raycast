@@ -110,6 +110,7 @@ describe("nextSchedule", () => {
     publish_at: "2026-12-08T08:00:00.000Z",
     unpublish_at: "2026-12-20T17:00:00.000Z",
   }
+  const none = { publish_at: null, unpublish_at: null }
 
   it.each([
     [
@@ -128,18 +129,18 @@ describe("nextSchedule", () => {
   })
 
   it("refuses a time to publish a published record", () => {
-    expect(() => nextSchedule(null, { publishAt: "2026-12-08T08:00:00Z" }, true)).toThrow(/published already/)
+    expect(() => nextSchedule(none, { publishAt: "2026-12-08T08:00:00Z" }, true)).toThrow(/published already/)
   })
 
   it("unpublishes a published record, ignoring none for publishing", () => {
-    expect(nextSchedule(null, { publishAt: "none", unpublishAt: "2026-12-20T17:00:00Z" }, true)).toEqual({
+    expect(nextSchedule(none, { publishAt: "none", unpublishAt: "2026-12-20T17:00:00Z" }, true)).toEqual({
       publish_at: null,
       unpublish_at: "2026-12-20T17:00:00.000Z",
     })
   })
 
   it("starts from no schedule", () => {
-    expect(nextSchedule(null, { publishAt: "2026-12-08T08:00:00Z" })).toEqual({
+    expect(nextSchedule(none, { publishAt: "2026-12-08T08:00:00Z" })).toEqual({
       publish_at: "2026-12-08T08:00:00.000Z",
       unpublish_at: null,
     })
