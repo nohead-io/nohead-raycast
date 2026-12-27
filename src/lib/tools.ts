@@ -61,6 +61,7 @@ export function assetSummary(asset: Asset) {
     url: assetUrl(asset),
     width: size?.width ?? null,
     height: size?.height ?? null,
+    duration_ms: asset.duration_ms,
   }
 }
 

@@ -24,6 +24,7 @@ import {
   awaitsPreview,
   dimensions,
   formatBytes,
+  formatLength,
   previewMarkdown,
   resizeWidths,
   resizedUrl,
@@ -182,6 +183,7 @@ function AssetPreview(props: AssetProps) {
         <Detail.Metadata>
           <Detail.Metadata.Label title="Type" text={asset.content_type} />
           <Detail.Metadata.Label title="Size" text={formatBytes(asset.byte_size)} />
+          {asset.duration_ms && <Detail.Metadata.Label title="Length" text={formatLength(asset.duration_ms)} />}
           {size && <Detail.Metadata.Label title="Dimensions" text={`${size.width} × ${size.height} px`} />}
           <Detail.Metadata.Label title="Alt Text" text={asset.alt || "None"} />
           <Detail.Metadata.Label title="Uploaded" text={dateTime(asset.uploaded_at ?? asset.created_at)} />

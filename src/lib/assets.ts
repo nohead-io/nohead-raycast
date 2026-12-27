@@ -130,6 +130,15 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`
 }
 
+/** A video's length as players show it: 1:22, or 1:02:03. */
+export function formatLength(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 1000))
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor(seconds / 60) % 60
+  const two = (n: number) => String(n).padStart(2, "0")
+  return hours ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`
+}
+
 /**
  * Whether an asset field takes a file of this type: its `accepted_types`
  * name MIME types or `type/*` wildcards, and none means any file.

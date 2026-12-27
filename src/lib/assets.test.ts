@@ -7,6 +7,7 @@ import {
   choosable,
   dimensions,
   formatBytes,
+  formatLength,
   previewMarkdown,
   resizedUrl,
   resizeWidths,
@@ -156,6 +157,15 @@ it.each([
   [15 * 1024 * 1024, "15 MB"],
 ])("formatBytes(%i) is %s", (bytes, text) => {
   expect(formatBytes(bytes)).toBe(text)
+})
+
+it.each([
+  [82_300, "1:22"],
+  [59_600, "1:00"],
+  [3_723_000, "1:02:03"],
+  [1, "0:01"],
+])("formatLength(%i) is %s", (ms, text) => {
+  expect(formatLength(ms)).toBe(text)
 })
 
 describe("accepts", () => {
