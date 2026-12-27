@@ -170,7 +170,7 @@ it.each([
 })
 
 it.each([
-  ["a video's length and size", asset({ ...video, byte_size: 9_542_042, duration_ms: 64_000 }), "1:04 · 9.1 MB"],
+  ["a video's size and length", asset({ ...video, byte_size: 9_542_042, duration_ms: 64_000 }), "9.1 MB · 1:04"],
   ["a file's size", asset({ byte_size: 2048, duration_ms: null }), "2.0 KB"],
 ])("assetSize is %s", (_, a, text) => {
   expect(assetSize(a)).toBe(text)

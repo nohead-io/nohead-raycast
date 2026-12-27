@@ -139,10 +139,10 @@ export function formatLength(ms: number): string {
   return hours ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`
 }
 
-/** What an asset's grid item says under its name: its size, after a video's length. */
+/** What an asset's grid item says under its name: its size, then a video's length. */
 export function assetSize(asset: Asset): string {
   const size = formatBytes(asset.byte_size)
-  return asset.duration_ms ? `${formatLength(asset.duration_ms)} · ${size}` : size
+  return asset.duration_ms ? `${size} · ${formatLength(asset.duration_ms)}` : size
 }
 
 /**
