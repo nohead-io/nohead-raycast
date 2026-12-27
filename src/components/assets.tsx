@@ -20,6 +20,7 @@ import { SignOutAction } from "./sign-out-action"
 import { UploadForm } from "./upload-form"
 import {
   assetMarkdown,
+  assetSize,
   assetUrl,
   awaitsPreview,
   dimensions,
@@ -138,7 +139,7 @@ export function Assets(props: {
               : { value: kindIcon(asset), tooltip: asset.filename }
           }
           title={asset.filename}
-          subtitle={formatBytes(asset.byte_size)}
+          subtitle={assetSize(asset)}
           actions={<AssetActions asset={asset} project={project} onChange={revalidate} />}
         />
       ))}

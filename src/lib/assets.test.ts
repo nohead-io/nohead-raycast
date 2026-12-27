@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   accepts,
   assetMarkdown,
+  assetSize,
   awaitsPreview,
   choosable,
   dimensions,
@@ -166,6 +167,13 @@ it.each([
   [1, "0:01"],
 ])("formatLength(%i) is %s", (ms, text) => {
   expect(formatLength(ms)).toBe(text)
+})
+
+it.each([
+  ["a video's length and size", asset({ ...video, byte_size: 9_542_042, duration_ms: 64_000 }), "1:04 · 9.1 MB"],
+  ["a file's size", asset({ byte_size: 2048, duration_ms: null }), "2.0 KB"],
+])("assetSize is %s", (_, a, text) => {
+  expect(assetSize(a)).toBe(text)
 })
 
 describe("accepts", () => {

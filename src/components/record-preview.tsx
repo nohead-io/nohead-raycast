@@ -34,7 +34,7 @@ export function RecordPreview(props: {
   } = useCachedPromise(
     async (projectId: string, id: string, expand: string[]) =>
       nohead(projectId).records.get(id, { rich_text: "markdown", expand }),
-    [projectId, props.record.id, expandable(collection?.fields ?? [], collections)],
+    [projectId, props.record.id, expandable(collection?.fields ?? [], collections, { richText: true })],
     { initialData: listed, keepPreviousData: true }
   )
   const { data: schedule, revalidate: reloadSchedule } = useCachedPromise(scheduleOf, [projectId, props.record.id], {

@@ -139,6 +139,12 @@ export function formatLength(ms: number): string {
   return hours ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`
 }
 
+/** What an asset's grid item says under its name: its size, after a video's length. */
+export function assetSize(asset: Asset): string {
+  const size = formatBytes(asset.byte_size)
+  return asset.duration_ms ? `${formatLength(asset.duration_ms)} · ${size}` : size
+}
+
 /**
  * Whether an asset field takes a file of this type: its `accepted_types`
  * name MIME types or `type/*` wildcards, and none means any file.
