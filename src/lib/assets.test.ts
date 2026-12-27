@@ -13,6 +13,10 @@ import {
   thumbnailUrl,
 } from "./assets"
 
+const platform = process.platform
+const onPlatform = (value: string) => Object.defineProperty(process, "platform", { value })
+afterEach(() => onPlatform(platform))
+
 function asset(overrides: Partial<Asset>): Asset {
   return {
     id: "ast_1",
@@ -89,8 +93,24 @@ describe("previewMarkdown", () => {
     ],
     [video, "![saw](https://images.nohead.io/rs:fit:1000:0/plain/x/posters/saw@webp)"],
     [media("video/mp4"), "# saw"],
-  ])("%#", (a, markdown) => {
+  ])("on Windows %#", (a, markdown) => {
+    onPlatform("win32")
     expect(previewMarkdown(a)).toBe(markdown)
+  })
+
+  const playing = "![saw](https://media.nohead.io/x/saw)"
+  const poster = "![saw](https://images.nohead.io/rs:fit:1000:0/plain/x/posters/saw@webp)"
+  it.each([
+    ["plays an MP4", { content_type: "video/mp4" }, playing],
+    ["plays an M4V", { content_type: "video/x-m4v" }, playing],
+    ["plays a MOV", { content_type: "video/quicktime" }, playing],
+    ["plays one without a poster yet", { poster_url: null, preview_url: null }, playing],
+    ["plays one of 20 MB", { byte_size: 20_971_520 }, playing],
+    ["shows the poster of a larger one", { byte_size: 20_971_521 }, poster],
+    ["shows the poster of a WebM", { content_type: "video/webm" }, poster],
+  ])("on a Mac %s", (_, values, markdown) => {
+    onPlatform("darwin")
+    expect(previewMarkdown(asset({ ...video, ...values }))).toBe(markdown)
   })
 })
 

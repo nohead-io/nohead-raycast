@@ -1,5 +1,5 @@
 import type { Asset, Collection, Field, NoheadRecord } from "@nohead/sdk"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { dateValue, numberValue } from "./format"
 import { expandable, linkOf, namesOf, picturesOf, recordPreview } from "./preview"
 
@@ -15,6 +15,10 @@ function field(key: string, type: Field["type"], multiple = false, configuration
     configuration,
   } as unknown as Field
 }
+
+const platform = process.platform
+const onPlatform = (value: string) => Object.defineProperty(process, "platform", { value })
+afterEach(() => onPlatform(platform))
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `tag ${i}`)
 
@@ -142,13 +146,27 @@ describe("recordPreview", () => {
       { ...film, media_url: `${video}9` },
       `[Planing \\[a\\] board](${video})`,
     ],
-  ])("shows a video in rich text %s", (_, asset, shown) => {
+  ])("on Windows, shows a video in rich text %s", (_, asset, shown) => {
+    onPlatform("win32")
     const { markdown } = recordPreview([field("title", "text"), field("body", "rich_text")], {
       id: "rec_1",
       data: { title: "Harbour", body: `Before.\n\n![Planing \\[a\\] board](${video})\n\nAfter.` },
       expanded: { body: [{ id: "ast_1", filename: "quay.jpg", media_url: null }, asset] },
     })
     expect(markdown).toBe(`# Harbour\n\nBefore.\n\n${shown}\n\nAfter.`)
+  })
+
+  it.each([
+    ["plays a video", "video/mp4", video],
+    ["shows the poster of one it can't play", "video/webm", shownPoster],
+  ])("on a Mac, %s in rich text, over a link to it", (_, content_type, shown) => {
+    onPlatform("darwin")
+    const { markdown } = recordPreview([field("title", "text"), field("body", "rich_text")], {
+      id: "rec_1",
+      data: { title: "Harbour", body: `![Planing](${video})` },
+      expanded: { body: [{ ...film, content_type, byte_size: 9_000_000 }] },
+    })
+    expect(markdown).toBe(`# Harbour\n\n![Planing](${shown})\n\n[Play video (1:04)](${video})`)
   })
 
   it("shows long text as written, not as Markdown", () => {
