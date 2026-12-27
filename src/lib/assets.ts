@@ -144,20 +144,3 @@ export function assetSize(asset: Asset): string {
   const size = formatBytes(asset.byte_size)
   return asset.duration_ms ? `${size} · ${formatLength(asset.duration_ms)}` : size
 }
-
-/**
- * Whether an asset field takes a file of this type: its `accepted_types`
- * name MIME types or `type/*` wildcards, and none means any file.
- */
-export function accepts(types: string[] | undefined, contentType: string): boolean {
-  if (!types?.length) return true
-  return types.some((type) => (type.endsWith("/*") ? contentType.startsWith(type.slice(0, -1)) : type === contentType))
-}
-
-/**
- * Whether an asset can be chosen for a field taking these types (any, when
- * none): an upload still pending, or one that failed, is refused on save.
- */
-export function choosable(asset: Asset, types?: string[]): boolean {
-  return asset.status === "ready" && accepts(types, asset.content_type)
-}

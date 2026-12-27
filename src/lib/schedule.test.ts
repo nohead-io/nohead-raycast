@@ -41,7 +41,7 @@ describe("scheduleSummary", () => {
   })
 
   it("is nothing without a schedule", () => {
-    expect(scheduleSummary(null, now)).toBeNull()
+    expect(scheduleSummary(undefined, now)).toBeNull()
     expect(scheduleSummary({ publish_at: null, unpublish_at: null }, now)).toBeNull()
   })
 })
@@ -51,15 +51,16 @@ describe("initialTimes", () => {
   const now = new Date(2026, 11, 4, 10, 20)
   const eleven = new Date(2026, 11, 4, 11, 0)
   const later = "2026-12-20T18:00:00.000Z"
+  const none = { publish_at: null, unpublish_at: null }
 
   it.each([
     [
       "unpublished, nothing scheduled: publish at the next hour",
-      null,
+      none,
       false,
       { publish_at: eleven, unpublish_at: null },
     ],
-    ["live, nothing scheduled: unpublish at the next hour", null, true, { publish_at: null, unpublish_at: eleven }],
+    ["live, nothing scheduled: unpublish at the next hour", none, true, { publish_at: null, unpublish_at: eleven }],
     [
       "unpublished, only an unpublish scheduled: no publish is suggested",
       { publish_at: null, unpublish_at: later },

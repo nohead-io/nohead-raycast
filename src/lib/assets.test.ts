@@ -1,11 +1,9 @@
 import type { Asset } from "@nohead/sdk"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
-  accepts,
   assetMarkdown,
   assetSize,
   awaitsPreview,
-  choosable,
   dimensions,
   formatBytes,
   formatLength,
@@ -174,31 +172,4 @@ it.each([
   ["a file's size", asset({ byte_size: 2048, duration_ms: null }), "2.0 KB"],
 ])("assetSize is %s", (_, a, text) => {
   expect(assetSize(a)).toBe(text)
-})
-
-describe("accepts", () => {
-  it.each<[string[] | undefined, string, boolean]>([
-    [undefined, "application/pdf", true],
-    [[], "application/pdf", true],
-    [["image/*"], "image/png", true],
-    [["image/*"], "video/mp4", false],
-    [["image/*"], "images/png", false],
-    [["application/pdf"], "application/pdf", true],
-    [["application/pdf"], "application/pdfx", false],
-    [["image/png", "video/*"], "video/webm", true],
-  ])("%j takes %s: %s", (types, contentType, expected) => {
-    expect(accepts(types, contentType)).toBe(expected)
-  })
-})
-
-describe("choosable", () => {
-  it.each<[string, Partial<Asset>, string[] | undefined, boolean]>([
-    ["an uploaded image, for any file", {}, undefined, true],
-    ["an uploaded image, for images", {}, ["image/*"], true],
-    ["an uploaded image, for PDFs", {}, ["application/pdf"], false],
-    ["a pending upload", { status: "pending" }, ["image/*"], false],
-    ["a failed upload", { status: "failed" }, undefined, false],
-  ])("%s", (_, overrides, types, expected) => {
-    expect(choosable(asset(overrides), types)).toBe(expected)
-  })
 })
