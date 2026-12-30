@@ -141,7 +141,11 @@ export function RecordActions(props: {
               <Action
                 title={props.showingDetail ? "Hide Details" : "Show Details"}
                 icon={Icon.Sidebar}
-                shortcut={shortcut("d")}
+                // Ctrl+D is Raycast's Remove on Windows, which Delete Record has.
+                shortcut={{
+                  macOS: { modifiers: ["cmd"], key: "d" },
+                  Windows: { modifiers: ["ctrl", "shift"], key: "d" },
+                }}
                 onAction={props.onToggleDetail}
               />
             )}
@@ -149,7 +153,7 @@ export function RecordActions(props: {
         )}
       </ActionPanel.Section>
       <ActionPanel.Section>
-        <Action.CopyToClipboard title="Copy ID" content={record.id} shortcut={shortcut(".")} />
+        <Action.CopyToClipboard title="Copy ID" content={record.id} shortcut={Keyboard.Shortcut.Common.CopyName} />
         <Action
           title="Copy JSON"
           icon={Icon.CopyClipboard}

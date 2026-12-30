@@ -272,7 +272,7 @@ function AssetActions(props: AssetProps & { inPreview?: boolean }) {
           url={assetsUrl(web(), project.id)}
           shortcut={Keyboard.Shortcut.Common.OpenWith}
         />
-        <Action.CopyToClipboard title="Copy ID" content={asset.id} shortcut={shortcut(".")} />
+        <Action.CopyToClipboard title="Copy ID" content={asset.id} shortcut={Keyboard.Shortcut.Common.CopyName} />
         {may("assets:write", project) && (
           <Action.Push
             title="Edit Alt Text"
