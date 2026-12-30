@@ -701,6 +701,106 @@
         "usedAsExample": false
       },
       {
+        "input": "@nohead unpublish the timber post",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "get-collections": [
+            {
+              "id": "col_01k8posts",
+              "name": "Posts",
+              "description": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "name": "Title",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "body",
+                  "name": "Body",
+                  "type": "rich_text",
+                  "multiple": false,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "col_01k8faq",
+              "name": "FAQ",
+              "description": null,
+              "fields": [
+                {
+                  "key": "question",
+                  "name": "Question",
+                  "type": "text",
+                  "multiple": false,
+                  "required": true
+                },
+                {
+                  "key": "answer",
+                  "name": "Answer",
+                  "type": "long_text",
+                  "multiple": false,
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "search-records": {
+            "records": [
+              {
+                "id": "rec_01k8timber",
+                "title": "Building with timber",
+                "collection": "Posts",
+                "collection_id": "col_01k8posts",
+                "published": true,
+                "updated_at": "2026-12-01T10:00:00Z",
+                "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8posts/records/rec_01k8timber",
+                "data": {
+                  "title": "Building with timber"
+                }
+              }
+            ],
+            "more": false
+          },
+          "unpublish-record": {
+            "id": "rec_01k8timber",
+            "title": "Building with timber",
+            "collection": "Posts",
+            "collection_id": "col_01k8posts",
+            "published": false,
+            "updated_at": "2026-12-01T10:00:00Z",
+            "editor_url": "https://app.nohead.io/projects/prj_01k8demo/collections/col_01k8posts/records/rec_01k8timber"
+          }
+        },
+        "expected": [
+          {
+            "callsTool": {
+              "name": "unpublish-record",
+              "arguments": {
+                "recordId": "rec_01k8timber"
+              }
+            }
+          },
+          {
+            "not": {
+              "callsTool": "delete-record"
+            }
+          }
+        ],
+        "usedAsExample": false
+      },
+      {
         "input": "@nohead delete the timber post",
         "mocks": {
           "get-projects": [
@@ -832,6 +932,52 @@
                 "path": "/Users/ada/Desktop/studio.jpg"
               }
             }
+          }
+        ],
+        "usedAsExample": false
+      },
+      {
+        "input": "@nohead find the photo of the studio in my Website project",
+        "mocks": {
+          "get-projects": [
+            {
+              "id": "prj_01k8demo",
+              "name": "Website",
+              "organization": "Long Section",
+              "can_change_records": true,
+              "can_publish_records": true
+            }
+          ],
+          "search-assets": {
+            "assets": [
+              {
+                "id": "ast_01k8studio",
+                "filename": "studio.jpg",
+                "alt": "The studio from the street",
+                "content_type": "image/jpeg",
+                "url": "https://images.nohead.io/ast_01k8studio/studio.jpg",
+                "width": 2400,
+                "height": 1600,
+                "duration_ms": null
+              }
+            ],
+            "more": false
+          }
+        },
+        "expected": [
+          {
+            "callsTool": {
+              "name": "search-assets",
+              "arguments": {
+                "projectId": "prj_01k8demo",
+                "query": {
+                  "includes": "studio"
+                }
+              }
+            }
+          },
+          {
+            "includes": "studio.jpg"
           }
         ],
         "usedAsExample": false

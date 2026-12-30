@@ -1,6 +1,11 @@
 # Nohead Changelog
 
-## [Videos] - {PR_MERGE_DATE}
+## [Shortcuts] - {PR_MERGE_DATE}
+
+- On Windows, Show Details in the records list is Ctrl+Shift+D: Ctrl+D is Delete Record's.
+- Copy ID is ⌥⌘C (Ctrl+Alt+C on Windows), as ⌘. is Raycast's shortcut to pin.
+
+## [Videos] - 2026-12-28
 
 - A video in a record's rich text has a link under it to play it with sound. On a Mac, an MP4, M4V or MOV of up to 20 MB plays in place, without sound; others, and those on Windows, show a frame of it.
 - A video's details play it the same way.
